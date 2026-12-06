@@ -1,0 +1,42 @@
+# Dual Review Gates & Convergence Protocol
+
+Every deliverable PR (excluding pure-docs PRs) must pass **two independent gates** on a frozen head SHA before requesting owner merge.
+
+## Gate A — Probe-First Code, Security & Regression Review (Sonnet high)
+
+- **Read-only**: Checked out at exact frozen `headRefOid`; never modifies repo files or commits.
+- **Probe-First**: Unit tests often miss compounding multi-step bugs. Reviewers must write and run isolated scratch probes for:
+  - Round-trip serialization (`export -> import -> export`)
+  - Multi-step / multi-turn state accumulation (e.g., repeating an action 4+ times)
+  - Concurrency / stale-write / double-click / failure-mid-save paths
+  - Input abuse (ReDoS long whitespace, malformed payloads, prototype keys like `__proto__`/`constructor`, binary-as-text)
+- **Severity Rubric**:
+  - `Important` (blocking): Data loss, silent corruption, wrong validation/rewrite, security/concurrency hole, ReDoS, broken migration, regression of existing flows.
+  - `Minor` (non-blocking): Code style, rare edge cases, copy tweaks, acceptable trade-offs.
+- **Pass Condition**: **0 `Important`**.
+
+## Gate B — 100x Dumb + Lazy + Impatient UX Reviewer (Sonnet high)
+
+Evaluates the real rendered app (desktop + mobile, e.g., `1366x768` and `390x844`) with zero prior knowledge and zero tolerance for friction.
+
+- **Core Principle — "System-Guesses-Next"**: The system must proactively present the single most likely next action for the user's current context, rather than dumping buttons/tabs and making the user guess what to click or what terms mean.
+- **The 5-Second Rule**: If a screen does not make the next step unmistakable within **5 seconds**, or requires hunting through menus (`...`) / reading >1 line of explanation / guessing jargon, mark it **Sev-3** immediately.
+- **No Being Smart**: The reviewer is forbidden from reading source code/docs to understand the UI, forbidden from making excuses for hard-to-find controls, and must capture screenshots of every friction point.
+- **Scope Discipline**:
+  - Block on: Any **Sev-3** in PR scope, or any clear **Sev-2** in PR scope.
+  - Do NOT block on: Pre-existing global jargon/debt outside this PR's scope — record those honestly in a separate "Out-of-Scope" section so the coordinator can schedule a dedicated cleanup PR.
+- **Pass Condition**: Explicit first-line verdict **`CONVINCED`** (0 Sev-3, 0 in-scope Sev-2).
+
+## Fast-Track Re-Verification Rule
+
+If Gate B (UX Reviewer) has already issued **`CONVINCED`**, and a subsequent fix round touches **only backend/pure-logic code** with zero UI layout/interaction changes:
+- Re-run **Gate A (Code Reviewer) only**.
+- Do not waste time or quota re-running headless browser QA when UI did not change.
+
+## Anti-Whack-a-Mole Convergence Guardrail
+
+Rule-based parsers, heuristics, and complex state machines can fall into a "fix A, break B" loop across review rounds. Enforce these guardrails:
+
+1. **Round 2 Escalation Check**: If Round 2 still introduces new regressions in the same file/module, the coordinator must pause and diagnose whether the approach itself is ad-hoc (e.g., growing blacklists). Replace blacklists with a structural invariant (e.g., trust declared schema/fields first).
+2. **Verified Scratch Diff Handoff**: When only 1–3 subtle regressions remain in later rounds, ask the code reviewer to test their suggested fix in a scratch copy against the full test suite and provide a minimal diff. Instruct the implementation worker to **apply that exact verified diff + regression tests without inventing extra side-rules**.
+3. **Explicit Scope Boundary**: Clearly separate what deterministic logic must handle (100% of declared/structured inputs) from rare freeform edge cases better handled by AI or a follow-up PR.
