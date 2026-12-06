@@ -62,4 +62,5 @@ Once the worker opens a PR with green build/tests, freeze the PR's `headRefOid` 
 
 - **System-Guesses-Next UX**: The product must proactively surface the single clearest next action for the user's current state—never force the user to guess what a button means or hunt across tabs/menus.
 - **Safety & Isolation First**: Every test/review run must isolate user config files, avoid real paid AI calls (use mock/trial modes), use dedicated ports (`9400–9899`), and kill only PIDs it spawned itself. See [`references/safety-isolation.md`](references/safety-isolation.md).
+- **Scarce Hardware & Multimedia Ops**: For local GPU, heavy-compute, or multimedia pipelines, enforce short per-job resource leases, shadow-metric calibration before blocking gates, team pre-screening of visual/audio comparisons, and `finally`-block intermediate cleanup. See [`references/hardware-and-media-ops.md`](references/hardware-and-media-ops.md).
 - **Project Binding**: Never hardcode project paths, repo names, or domain terms into this skill. Configure each project via [`templates/project-binding.md`](templates/project-binding.md).
