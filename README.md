@@ -45,6 +45,7 @@ Stage 5: Owner Merge Gate -> Close Item -> Next PR / /compact
 | [`references/model-routing.md`](references/model-routing.md) | Difficulty-based Claude Code model routing (Opus / Sonnet / Fable gate) |
 | [`references/review-gates.md`](references/review-gates.md) | Dual review rubric, Probe-First review, 5-Second UX rule, convergence guardrails |
 | [`references/safety-isolation.md`](references/safety-isolation.md) | Config isolation, process/port safety, mock-only QA, data privacy |
+| [`references/hardware-and-media-ops.md`](references/hardware-and-media-ops.md) | Scarce hardware/GPU leases, shadow-metric retries, multimedia verification, Windows/disk hygiene |
 | [`templates/project-binding.md`](templates/project-binding.md) | Drop-in project configuration template for reusing this skill in any repo |
 | [`templates/spec-template.md`](templates/spec-template.md) | Implementation dispatch spec template with redlines & negative tests |
 | [`templates/code-review-spec.md`](templates/code-review-spec.md) | Probe-First code, security & regression review spec template |
@@ -57,6 +58,7 @@ Stage 5: Owner Merge Gate -> Close Item -> Next PR / /compact
 3. **Probe-First Code Review**: Reviewers do not just eyeball diffs; they run isolated multi-turn / round-trip / state-matrix probes to catch compounding bugs unit tests miss.
 4. **Backend-Only Fast-Track Re-Verification**: Once the UX reviewer gives `CONVINCED`, subsequent backend-only / pure-logic fixes only re-run the code reviewer.
 5. **Strict Config & Process Isolation**: Every test and QA run must use an isolated temporary config directory (verified via `mtime`/SHA-256 before & after), non-standard ports (`9400–9899`), and PID-tracked process teardown.
+6. **Scarce Hardware, Shadow-Metric & Multimedia Ops**: For local GPU and multimedia pipelines, enforce short per-job resource leases, calibrate new quality checks as shadow telemetry before making them blocking retries, pre-screen visual/audio comparisons before owner review, and clean staged lossless intermediates in `finally` blocks. See [`references/hardware-and-media-ops.md`](references/hardware-and-media-ops.md).
 
 ## License
 
