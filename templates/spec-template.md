@@ -14,6 +14,8 @@
 - `<out-of-scope item 2>`
 
 ## Architect Redlines (Must Enforce)
+- **First-Principles Scope**: Solve the root cause cleanly; do not invent unrequested screens, tabs, or side-rules.
+- **Cross-Repo Boundary**: Never duplicate backend business/calculation formulas in the frontend; consume declared API contracts (or `dry_run` endpoints).
 - **Boundary / Edge Case 1**: `<e.g., do not misclassify mid-body blocks; add negative tests>`
 - **Concurrency / Data Safety**: `<e.g., atomic writes, project lock, optimistic version check / baseHash, flush before navigation>`
 - **Backward Compatibility**: `<e.g., existing files/schemas load without destructive migration; backup before overwrite>`
@@ -21,13 +23,15 @@
 ## Mandatory Tests & Verification
 1. Unit & integration tests covering happy paths + all redline negative cases + round-trip consistency.
 2. Run `<typecheck>`, `<test>`, `<build>` — all must exit 0.
-3. If UI changed: run isolated headless browser verification at desktop (`1366x768`) and mobile (`390x844`, no horizontal overflow).
+3. If UI changed: run isolated headless browser verification at desktop (`1366x768` / `1440x900`) and mobile (`390x844`, no horizontal overflow), and **attach before/after screenshots directly to the PR/report**.
 
-## Isolation & Safety (Mandatory)
+## Isolation, Scratchpad & Context Hygiene (Mandatory)
 - Set `<ISOLATION_ENV>=<empty-temp-dir>` for all tests, scripts, and app launches.
+- Store all temporary artifacts (PR descriptions, reports, screenshots) inside your own isolated scratchpad directory — **never use shared `/tmp/<generic-name>` files**.
 - Verify `<real-config-path>` `mtime` / SHA-256 is unchanged before reporting.
 - Do not call real paid external AI/APIs (use mock/trial mode).
 - Do not commit real private user fixtures.
+- **Context Cap (200K tokens)**: If your session exceeds 200K tokens, stop work, write a concise handoff summary (<=3K tokens: goal, decisions, remaining work, PR/branch, paths), and report back for clean worker handoff.
 
 ## Ownership
-You own the PR you open until it is clean and ready for review (green tests, no merge conflicts, clear PR description). Report the PR URL, head SHA, and concise verification summary when done.
+You own the PR you open until it is clean and ready for review (green tests, no merge conflicts, clear PR description). When merging via API, always pin the approved `head SHA`. Report the PR URL, head SHA, attached visual evidence (if UI), and concise verification summary when done.

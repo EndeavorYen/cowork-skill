@@ -21,10 +21,11 @@ Route every worker by task difficulty (details in [`references/model-routing.md`
 
 ## 2. Standard 5-Stage Delivery Workflow
 
-### Stage 1 — Design First (For Structural / Multi-PR Work)
-1. Dispatch an **Opus medium** worker in a fresh child worktree to inspect the codebase and author a concrete design document (`docs/design/<topic>.md`) as a docs-only PR, including a PR split plan (2–3 independently testable PRs).
-2. **Architect Audit (mandatory — never rubber-stamp)**: Read the design doc yourself. Check whether it solves the root cause, avoids over-engineering, covers backward compatibility/migration, and keeps UX simple ("System-Guesses-Next"). Add explicit implementation redlines.
-3. Present concise takeaways + PR link to the owner for merge approval. Never merge without owner approval.
+### Stage 1 — First-Principles Evaluation & Design First (For Structural / Multi-PR Work)
+1. **First-Principles Necessity Check**: Before designing or coding, evaluate whether the architecture or feature is genuinely necessary, whether steps can be deleted or consolidated instead of translating backend tables into isolated CRUD tabs, and whether the proposal fixes the root cause rather than a symptom.
+2. Dispatch an **Opus medium** worker in a fresh child worktree to inspect the codebase and author a concrete design document (`docs/design/<topic>.md`) as a docs-only PR, including **3 concrete options with trade-offs** and a PR split plan (2–3+ independently testable PRs). For UI-facing work, require an interactive prototype and desktop + mobile screenshots — never approve visual architecture from text alone.
+3. **Architect Audit (mandatory — never rubber-stamp)**: Read the design doc yourself. Check whether it passes first-principles scrutiny, solves the root cause, avoids over-engineering, covers backward compatibility/migration, respects cross-repo boundaries (no frontend duplication of backend logic), and keeps UX simple ("System-Guesses-Next"). Add explicit implementation redlines.
+4. Present concise takeaways, attached screenshots (if UI), and PR link via an explicit **`Needs You` item or structured decision prompt** for owner approval. Never implement or merge without owner approval.
 
 ### Stage 2 — Guardrailed Dispatch
 1. Create one tracked work item per deliverable PR.
@@ -54,13 +55,16 @@ Once the worker opens a PR with green build/tests, freeze the PR's `headRefOid` 
 5. Exit criteria: **0 `Important`** from code review **AND** `CONVINCED` from UX review (0 Sev-3, 0 in-scope Sev-2).
 
 ### Stage 5 — Owner Merge Gate & Handoff
-1. Post a scannable summary (deliverables, dual-review verdicts, isolation check, PR link) and ask the owner to approve merge (and optionally deploy/restart or kick off the next PR).
-2. **Never merge, approve, or escalate to Fable without explicit owner approval.**
-3. After merge, close the item, immediately kick off the next planned PR, and after a major milestone remind the owner they can `/compact` to keep coordinator context lean.
+1. Post a scannable summary (deliverables, dual-review verdicts, isolation check, attached UI screenshots, PR link) via an explicit **`Needs You` item or structured decision prompt** so the owner never misses a pending decision, and ask to approve merge (plus any runnable manual commands if needed).
+2. **Never merge, approve, or escalate to Fable without explicit owner approval.** When merging via API, pin the exact approved `head SHA`.
+3. After merge, stop settled workers, clean up finished worktrees, close the item, immediately pull the next planned PR so the worker pool never sits idle while backlog exists, and after a major milestone remind the owner they can `/compact` to keep coordinator context lean.
 
 ## 3. Core Principles (Always Enforce)
 
+- **First-Principles Architecture & Necessity**: Continuously question whether a feature, abstraction, or page is genuinely necessary before building it; prefer subtraction, intent-based consolidation, and root-cause fixes over CRUD sprawl.
+- **Explicit Owner Decision Gates**: Never bury decisions in chat prose. Every owner decision (architecture choice, scope cut, model escalation, release gate, merge approval) must surface as a `Needs You` item or structured interactive prompt with clear options and a recommendation — always checking first that it was not already answered.
 - **System-Guesses-Next UX**: The product must proactively surface the single clearest next action for the user's current state—never force the user to guess what a button means or hunt across tabs/menus.
+- **Proactive Tracking, Zero-Idle & Lifecycle Hygiene**: Actively scan for unassigned CI reds, E2E/parity gaps, and stalled PRs rather than waiting to be asked; keep the worker pool productive when PRs are waiting on external review; enforce cross-repo issue splitting, 200K-token worker handoffs, per-worker scratchpads, SHA-pinned merges, and turn-aware review reminders. See [`references/operations-and-hygiene.md`](references/operations-and-hygiene.md).
 - **Safety & Isolation First**: Every test/review run must isolate user config files, avoid real paid AI calls (use mock/trial modes), use dedicated ports (`9400–9899`), and kill only PIDs it spawned itself. See [`references/safety-isolation.md`](references/safety-isolation.md).
 - **Scarce Hardware & Multimedia Ops**: For local GPU, heavy-compute, or multimedia pipelines, enforce short per-job resource leases, shadow-metric calibration before blocking gates, team pre-screening of visual/audio comparisons, and `finally`-block intermediate cleanup. See [`references/hardware-and-media-ops.md`](references/hardware-and-media-ops.md).
 - **Project Binding**: Never hardcode project paths, repo names, or domain terms into this skill. Configure each project via [`templates/project-binding.md`](templates/project-binding.md).
