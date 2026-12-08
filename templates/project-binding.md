@@ -23,4 +23,8 @@ Copy this block into your coordinator bot's `MEMORY.md`, `SOUL.md`, or project i
 - **Mock / Trial Mode**: `<how to run without real paid API calls>`
 - **UX Surface**: `<web-desktop+mobile | web-desktop | cli | api-only>` (skip Gate B if `api-only`)
 - **Primary Language for Owner Reports**: `<e.g., English / Traditional Chinese>`
+- **Adaptation & Overrides (Optional — for specialized bots)**:
+  - `<e.g., Role scope: QA-only / Reviewer-only / Infra-ops — skips Stage 1 & 2 feature delivery>`
+  - `<e.g., Worker pool override: uses alternative agent/model flags per owner instruction>`
+  - `<e.g., Team rules precedence: local team-rules doc overrides default merge/review flow>`
 ```

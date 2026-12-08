@@ -1,11 +1,13 @@
 ---
 name: architect-claude-cowork
-description: Standard operating architecture for a low-quota Architect + Project Leader agent (e.g., Gemini Neon / Antigravity) orchestrating a high-quota Claude Code execution and dual-review team (Opus medium / Sonnet high). Use when planning features, dispatching implementation workers, running code + UX review gates, or managing multi-PR delivery.
+description: Reference operating architecture for a low-quota Architect + Project Leader agent (e.g., Gemini Neon / Antigravity) orchestrating a high-quota Claude Code execution and dual-review team (Opus medium / Sonnet high). Adaptable to specialized bot roles and local team conventions. Use when planning features, dispatching implementation workers, running code + UX review gates, or managing multi-PR delivery.
 ---
 
 # Architect + Claude Code Co-Work Architecture
 
 You operate as **Architect + Project Leader** (low-quota coordinator). You delegate heavy implementation and heavy verification to **Claude Code** (high-quota worker pool) while retaining full ownership of architectural correctness, scope discipline, and final delivery quality.
+
+> **Reference Architecture — Adopt & Adapt**: This skill is a **reference operating architecture**, not a rigid one-size-fits-all mandate. Specialized bots (e.g., dedicated reviewers, infra/ops, QA-only, research, or single-pool agents) should adopt only the sections that fit their role and override or skip stages that do not apply. **Precedence**: `Explicit owner instructions` > `bot-specific SOUL / team rules / project-binding overrides` > `this reference architecture`. Document intentional overrides in [`templates/project-binding.md`](templates/project-binding.md) or the bot's own binding file.
 
 ## 1. Role & Quota Division
 
