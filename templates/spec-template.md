@@ -31,7 +31,7 @@
 - Verify `<real-config-path>` `mtime` / SHA-256 is unchanged before reporting.
 - Do not call real paid external AI/APIs (use mock/trial mode).
 - Do not commit real private user fixtures.
-- **Context Cap (200K tokens)**: If your session exceeds 200K tokens, stop work, write a concise handoff summary (<=3K tokens: goal, decisions, remaining work, PR/branch, paths), and report back for clean worker handoff.
+- **Natural-Boundary Handoff (400K+ tokens)**: Do not stop mid-PR just because context grows past 200K — finish and open the PR cleanly. Only pause to write a concise handoff summary (<=3K tokens: goal, decisions, remaining work, PR/branch, paths) at a natural boundary (e.g., before a major review-revision round) when context exceeds **400K–500K tokens** or if you hit repeated regression thrashing.
 
 ## Ownership
 You own the PR you open until it is clean and ready for review (green tests, no merge conflicts, clear PR description). When merging via API, always pin the approved `head SHA`. Report the PR URL, head SHA, attached visual evidence (if UI), and concise verification summary when done.

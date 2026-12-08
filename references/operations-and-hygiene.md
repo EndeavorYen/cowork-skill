@@ -33,7 +33,7 @@ Before drafting a design doc or opening an implementation PR, challenge the requ
 
 ## 5. Context Limits, Scratchpad & Worker Lifecycle
 
-- **200K-Token Handoff Cap**: Include a standing rule in every worker spec: if a worker session exceeds **200K tokens**, stop, write a concise handoff summary (<= 3K tokens: goal, decisions made, remaining work, PR/branch, file paths), report back, and let the coordinator spawn a fresh worker rather than degrading context quality.
+- **Natural-Boundary Handoff (400K–500K High-Watermark)**: Do **not** force a hard stop mid-PR at a low threshold (e.g., 200K tokens) when the worker is close to opening the PR — spawning a cold replacement to re-read files and re-run tests costs more tokens and time. Instead, let an in-flight PR finish and open cleanly, and hand off at a **natural boundary** (e.g., after review rejection / major revision round) when context exceeds **400K–500K tokens** or when Round 2+ thrashing/context-rot appears. At handoff, write a concise summary (<= 3K tokens: goal, decisions made, remaining work, PR/branch, file paths), stop the old worker, and spawn a fresh worker with that summary.
 - **Per-Worker Scratchpad Isolation**: Store temporary artifacts (PR descriptions, review reports, screenshots) inside the worker's own isolated scratchpad directory. **Never write to shared `/tmp/<generic-name>` paths** where parallel workers can overwrite each other.
 - **Clean Teardown**: Stop workers (`worker-stop`) as soon as their task settles, and remove temporary worktrees once their PR is merged or closed.
 
