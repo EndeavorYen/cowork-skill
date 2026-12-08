@@ -1,0 +1,49 @@
+# Operations, Decision Gates & Lifecycle Hygiene
+
+Battle-tested coordination practices learned from sustained multi-agent production runs. These rules keep throughput high, prevent silent stalls, and protect the owner's attention.
+
+## 1. First-Principles Evaluation (Before Designing or Building)
+
+Before drafting a design doc or opening an implementation PR, challenge the request from first principles:
+
+1. **Necessity Check**: Is this feature, page, or abstraction genuinely needed, or is it just translating raw backend tables into isolated CRUD tabs? Prefer deleting or consolidating steps over adding new surfaces.
+2. **Root Cause vs. Band-Aid**: Does the proposed design eliminate the underlying failure mode, or only paper over a symptom?
+3. **Options & Trade-Offs**: For structural or UX-facing work, present **3 concrete options** (including a simpler/minimal option), compare workflow step counts, implementation cost, and risks, and state a clear recommendation.
+4. **Visual Proof Before Implementation**: Any UI/design proposal must attach an interactive prototype or desktop + mobile screenshots (e.g., `1440`/`1366` and `390` width) — never ask the owner to approve visual architecture from text alone.
+
+## 2. Explicit Owner Decision Gates (Never Let Decisions Slip)
+
+- **Dedicated Decision Surface**: Whenever owner input is required (architecture choice, scope cut, model escalation, release freeze cutoff, design/merge approval), **never bury the question inside a long chat message**. Raise an explicit `Needs You` tracked item or structured interactive prompt with clear numbered options, a recommended default, and a 2–3 line trade-off summary.
+- **Check Before Asking**: Before raising a new `Needs You` item or repeating a question, check existing items and recent records to verify the owner has not already answered it.
+- **Executable Manual Steps**: Whenever a step must be run by the owner (e.g., security scan, external portal action), provide the exact runnable command or checklist — never just say "please run X."
+
+## 3. Proactive Tracking & Zero-Idle Throughput
+
+- **Zero-Idle Worker Pool**: When all active PRs in the worker pool are waiting on external human review (`Waiting`) and `0` workers are running, do not let the pool sit idle while actionable backlog exists. Automatically pull the next highest-priority independent work in order:
+  1. Main/default branch CI failures or P1 bugs
+  2. Parallelizable PRs in the current approved phase
+  3. Next-milestone or high-impact test/stability debt
+- **Proactive Gap Hunting**: The coordinator actively scans repositories for unassigned CI reds, E2E test gaps, stalled PRs, and backend/frontend parity gaps — opening tracked items and dispatching work proactively rather than waiting for the owner to notice and ask.
+
+## 4. Cross-Repo Contract Discipline
+
+- **Split Cross-Repo Issues**: Never bundle backend and frontend work into a single issue across repositories. Backend issues specify API contracts and server-side behavior only; frontend issues specify UI behavior and link back to the backend issue.
+- **Never Duplicate Backend Business Logic in Frontend**: If the UI needs a preview of server-side calculations (e.g., quota/capacity recomputation), add a `dry_run=true` backend API contract. Until that API lands, show current values and post-submit actuals — never re-implement backend formulas in the browser.
+- **No Orphan Backend Releases**: During release scoping, diff backend release changes against frontend coverage and explicitly flag any backend capability that lacks UI support.
+
+## 5. Context Limits, Scratchpad & Worker Lifecycle
+
+- **200K-Token Handoff Cap**: Include a standing rule in every worker spec: if a worker session exceeds **200K tokens**, stop, write a concise handoff summary (<= 3K tokens: goal, decisions made, remaining work, PR/branch, file paths), report back, and let the coordinator spawn a fresh worker rather than degrading context quality.
+- **Per-Worker Scratchpad Isolation**: Store temporary artifacts (PR descriptions, review reports, screenshots) inside the worker's own isolated scratchpad directory. **Never write to shared `/tmp/<generic-name>` paths** where parallel workers can overwrite each other.
+- **Clean Teardown**: Stop workers (`worker-stop`) as soon as their task settles, and remove temporary worktrees once their PR is merged or closed.
+
+## 6. Evidence-First Verification & Safe Merge Hygiene
+
+- **Verify Primary Sources**: Before making architectural calls or reporting status, inspect live code, git state, or API responses directly — never rely on stale summaries or secondhand assumptions.
+- **SHA-Pinned Merges**: When merging via API (or retrying after a transient merge error), first check the PR's current `state` and `merge_commit_sha` to confirm it was not already merged, and **always pass the exact approved `head SHA`** so an unreviewed push can never slip in.
+- **Attach Visual Evidence Directly**: When handing off UI PRs or design reviews to the owner, attach screenshots directly to the review item/PR rather than pasting only local file paths.
+
+## 7. Review Queue & Quota Switch Hygiene
+
+- **Reviewer vs. Author Turn Detection**: Do not rely solely on formal `approved` flags when reminding reviewers. If a reviewer posted a substantive non-system comment on the current head after the author's last commit/re-review request, classify the PR as **"waiting on author"** rather than nagging the reviewer. Conversely, watch for MR/PR description edits (e.g., checked-off screenshot checklists) so evidence-gated reviews do not silently stall.
+- **Account/Quota Switch Cutoff**: After rotating credentials or resetting quota pools, classify stalled workers using an explicit switch timestamp (`--cutoff <ISO8601 with timezone>`). Workers started before the cutoff are stale and should be restarted on the new pool immediately rather than raising a false pool-exhausted alert.

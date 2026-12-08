@@ -13,6 +13,7 @@ Match Claude Code model and effort to task difficulty so you get reliability whe
 ## Coordinator Quota Conservation Rules
 
 1. **Front-load quality in the spec**: Spending 200 coordinator tokens writing clear redlines and negative test cases saves 50,000+ worker tokens and 3 review rounds.
-2. **Reuse worker sessions**: Always send fix lists back to the original implementation worker (via follow-up/reopen) and re-checks back to the original reviewers. Never spawn fresh workers for Round 2+ of the same PR.
+2. **Reuse worker sessions up to 200K tokens**: Send fix lists back to the original implementation worker (via follow-up/reopen) and re-checks back to the original reviewers — **until** the worker's context exceeds **200K tokens**, at which point require a <=3K-token handoff summary, stop the old worker, and spawn a fresh worker with that summary.
 3. **Never swallow giant diffs as coordinator**: Let the Sonnet high code reviewer read every line and run probes; you read the structured report and only spot-check high-risk lines when making an architectural call.
 4. **Compact after milestones**: After merging a multi-PR batch, recommend `/compact` or a fresh chat so coordinator context does not grow unbounded.
+5. **Quota / account-switch cutoff**: After rotating accounts or resetting quotas, always evaluate stalled workers against an explicit `--cutoff <ISO8601 with timezone>` timestamp; restart pre-cutoff workers on the new pool instead of reporting a false pool-wide quota exhaustion.
