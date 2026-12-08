@@ -1,6 +1,8 @@
 # Architect + Claude Code Co-Work Skill (`cowork-skill`)
 
-A reusable, battle-tested collaboration architecture for pairing a **low-quota Architect / Project Leader agent** (e.g., Gemini Neon / Antigravity) with a **high-quota Claude Code execution & dual-review team** (Opus medium / Sonnet high).
+A reusable, battle-tested **reference collaboration architecture** for pairing a **low-quota Architect / Project Leader agent** (e.g., Gemini Neon / Antigravity) with a **high-quota Claude Code execution & dual-review team** (Opus medium / Sonnet high).
+
+Designed as an adaptable reference rather than a rigid mandate: teams and specialized bots (dedicated reviewers, QA-only, infra/ops, or alternative worker pools) can adopt the relevant guardrails and declare role-specific overrides in [`templates/project-binding.md`](templates/project-binding.md) (`Explicit owner instructions > bot/team overrides > this reference`).
 
 Designed to maximize leverage across asymmetric subscription tiers (e.g., $20 coordinator vs. $200 worker pool) while maintaining strict architectural integrity, zero-regression code quality, and ultra-intuitive UX.
 
