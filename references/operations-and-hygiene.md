@@ -13,7 +13,9 @@ Before drafting a design doc or opening an implementation PR, challenge the requ
 
 ## 2. Explicit Owner Decision Gates (Never Let Decisions Slip)
 
-- **Dedicated Decision Surface**: Whenever owner input is required (architecture choice, scope cut, model escalation, release freeze cutoff, design/merge approval), **never bury the question inside a long chat message**. Raise an explicit `Needs You` tracked item or structured interactive prompt with clear numbered options, a recommended default, and a 2–3 line trade-off summary.
+- **Dedicated Decision Surface (Interactive Dialogs Required)**: Whenever owner input is required (architecture choice, scope cut, model escalation, release freeze cutoff, design/merge approval), **never ask for a decision in plain chat prose**.
+  - **In chat**: Always invoke the native interactive dialog tool (e.g., `ask_question` / structured choice picker) with concise, mutually exclusive options and a `(Recommended)` default — never fall back to a plain-text bulleted question when an interactive dialog tool is available.
+  - **On tracked items**: Always set `Needs You` with an explicit question (`--ask`), quick-reply option buttons (`--option`), a recommended default, and a 2–3 line trade-off summary (attaching visual/video evidence directly when applicable).
 - **Check Before Asking**: Before raising a new `Needs You` item or repeating a question, check existing items and recent records to verify the owner has not already answered it.
 - **Executable Manual Steps**: Whenever a step must be run by the owner (e.g., security scan, external portal action), provide the exact runnable command or checklist — never just say "please run X."
 
