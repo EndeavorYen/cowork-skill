@@ -21,9 +21,13 @@
 - **Backward Compatibility**: `<e.g., existing files/schemas load without destructive migration; backup before overwrite>`
 
 ## Mandatory Tests & Verification
-1. Unit & integration tests covering happy paths + all redline negative cases + round-trip consistency.
-2. Run `<typecheck>`, `<test>`, `<build>` — all must exit 0.
-3. If UI changed: run isolated headless browser verification at desktop (`1366x768` / `1440x900`) and mobile (`390x844`, no horizontal overflow), and **attach before/after screenshots directly to the PR/report**.
+1. **Evidence Over Claims**: Run the repo's `verify` command/skill (plus `<typecheck>`, `<test>`, `<build>`) — all must exit 0 and report concrete execution evidence.
+2. **High-Signal Test Coverage**:
+   - Unit & integration tests covering happy paths + all redline negative cases + round-trip consistency.
+   - **Property-Based / Invariant tests** (if touching pure math, parsers, quotas, or state machines): `<applicable / N/A>`.
+   - **Differential tests** (if migrating, refactoring, or running old-vs-new cutovers): `<applicable / N/A>`.
+3. **Anti-Tamper Rule**: Do **not** weaken/delete existing assertions, skip tests, or loosen CI/lint thresholds to pass. If a verification gate itself needs adjustment, stop and report so it can be handled in a separate `ci:`/`test:` PR.
+4. If UI changed: run isolated headless browser verification at desktop (`1366x768` / `1440x900`) and mobile (`390x844`, no horizontal overflow), and **attach before/after screenshots directly to the PR/report**.
 
 ## Isolation, Scratchpad & Context Hygiene (Mandatory)
 - Set `<ISOLATION_ENV>=<empty-temp-dir>` for all tests, scripts, and app launches.

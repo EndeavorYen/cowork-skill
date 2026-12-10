@@ -7,11 +7,12 @@
 - Run `git fetch origin && git checkout <full-40-char-sha>`. **Read-only review: do not modify repo files, commit, or push.**
 
 ## Review Checklist (Code Reading + Isolated Scratch Probes)
-1. **Data Integrity & Round-Trips**: Test multi-step and round-trip flows (`save -> load -> edit -> save`, repeated 4+ times) with scratch probe scripts.
-2. **Boundary & Negative Cases**: Verify `<PR-specific redlines>`, malformed/adversarial inputs, prototype keys (`__proto__`/`constructor`), ReDoS on long whitespace/input, and empty/null states.
-3. **Concurrency, Atomicity & Security**: Verify locks, atomic file writes, optimistic concurrency checks (`baseHash`/version), double-click / re-entrancy guards, host/header auth, and no unintended write exposure in agent/MCP tools.
-4. **Backward Compatibility & Regressions**: Verify existing features and tests pass with zero regression.
-5. **Test Suite**: Run `<typecheck>` and `<test>` in an isolated temp environment.
+1. **Anti-Tamper Check (Exam Integrity)**: Verify this non-CI PR did **not** delete/weaken existing test assertions, add `.skip` / `allow_failure: true`, or loosen lint/CI gates to pass; flag any unapproved weakening as `Important`.
+2. **Data Integrity & Round-Trips**: Test multi-step and round-trip flows (`save -> load -> edit -> save`, repeated 4+ times) with scratch probe scripts.
+3. **Boundary, Invariant & Negative Cases**: Verify `<PR-specific redlines>`, malformed/adversarial inputs, prototype keys (`__proto__`/`constructor`), ReDoS on long whitespace/input, empty/null states, and (where applicable) property-based invariants or old-vs-new differential parity.
+4. **Concurrency, Atomicity & Security**: Verify locks, atomic file writes, optimistic concurrency checks (`baseHash`/version), double-click / re-entrancy guards, host/header auth, and no unintended write exposure in agent/MCP tools.
+5. **Backward Compatibility & Regressions**: Verify existing features and tests pass with zero regression.
+6. **Test Suite**: Run `<typecheck>` and `<test>` in an isolated temp environment.
 
 ## Isolation & Safety (Mandatory)
 - Always set `<ISOLATION_ENV>=<empty-temp-dir>`.

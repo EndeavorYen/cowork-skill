@@ -33,10 +33,30 @@ If Gate B (UX Reviewer) has already issued **`CONVINCED`**, and a subsequent fix
 - Re-run **Gate A (Code Reviewer) only**.
 - Do not waste time or quota re-running headless browser QA when UI did not change.
 
+## High-Signal Verification Hierarchy & Anti-Tamper Guardrails
+
+An agent claiming "I tested it" is not evidence; verification means actually running the code and producing verifiable artifacts (command output, screenshots, diff reports).
+
+### 1. The Three High-Signal Test Types (Prioritize Over Trivial Unit Tests)
+- **End-to-End (E2E) Tests**: Exercise real user-facing workflows end-to-end so broken wiring cannot hide behind mocked unit tests.
+- **Property-Based / Invariant Tests**: For pure calculations, parsers, schedulers, quotas, and state machines, use randomized property testing (e.g., `fast-check`, `Hypothesis`, `proptest`) to verify invariants that must never break across edge inputs.
+- **Differential Tests**: For migrations, refactors, or old-vs-new system cutovers, run identical inputs through both the legacy and new implementations and diff the outputs; every discrepancy must be classified as either an intentional fix or a regression.
+
+### 2. Anti-Tamper Guard (No Modifying Your Own Exam)
+- **Separate code changes from verification rule changes**: Feature and bugfix PRs are **forbidden** from weakening or deleting existing test assertions, adding `.skip` / `allow_failure: true`, loosening lint/CI thresholds, or altering acceptance rubrics just to make red checks pass.
+- **Legitimate rule updates require a dedicated PR**: When a verification rule or CI gate genuinely needs adjustment (e.g., excluding legacy history commits on release merges), isolate that change in a dedicated `ci:` or `test:` PR with both positive and negative tests proving strict enforcement remains intact for normal PRs.
+- **Repo-local `verify` contract**: Projects should expose a clear repo-local `verify` command or skill defining how to boot, test, and capture evidence so every fresh worker runs the same bar without guessing.
+
+### 3. Diff-Triggered Checklists & Observe-Mode Rollout
+- **Route checks by diff shape**: Instead of dumping a 40-item generic checklist into every review (which dilutes attention), trigger only the 3–10 reliability checks relevant to the touched paths (e.g., migrations, auth, CI config, UI layout).
+- **Observe mode before blocking**: Roll out any new automated gate in **observe-only mode** first (log findings without blocking merges) to calibrate false positives before enforcing it as a blocker.
+- **Ratchet escaped bugs into rules**: Whenever a human reviewer catches an escaped defect, fold it into a regression test or diff-triggered checklist item so the same class of bug cannot recur.
+
 ## Anti-Whack-a-Mole Convergence Guardrail
 
 Rule-based parsers, heuristics, and complex state machines can fall into a "fix A, break B" loop across review rounds. Enforce these guardrails:
 
 1. **Round 2 Escalation Check**: If Round 2 still introduces new regressions in the same file/module, the coordinator must pause and diagnose whether the approach itself is ad-hoc (e.g., growing blacklists). Replace blacklists with a structural invariant (e.g., trust declared schema/fields first).
-2. **Verified Scratch Diff Handoff**: When only 1–3 subtle regressions remain in later rounds, ask the code reviewer to test their suggested fix in a scratch copy against the full test suite and provide a minimal diff. Instruct the implementation worker to **apply that exact verified diff + regression tests without inventing extra side-rules**.
-3. **Explicit Scope Boundary**: Clearly separate what deterministic logic must handle (100% of declared/structured inputs) from rare freeform edge cases better handled by AI or a follow-up PR.
+2. **Three-Strikes Escalation Cap**: If a PR fails verification or review cycles **3 consecutive times** on the same issue class, stop automated self-patching and escalate to the coordinator/owner with a concise root-cause summary and options.
+3. **Verified Scratch Diff Handoff**: When only 1–3 subtle regressions remain in later rounds, ask the code reviewer to test their suggested fix in a scratch copy against the full test suite and provide a minimal diff. Instruct the implementation worker to **apply that exact verified diff + regression tests without inventing extra side-rules**.
+4. **Explicit Scope Boundary**: Clearly separate what deterministic logic must handle (100% of declared/structured inputs) from rare freeform edge cases better handled by AI or a follow-up PR.
