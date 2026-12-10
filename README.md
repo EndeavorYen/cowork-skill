@@ -39,13 +39,77 @@ Stage 4: Architect Triage & Convergence Loop
 Stage 5: Owner Merge Gate -> Close Item -> Next PR / /compact
 ```
 
+## Verification Architecture (Evidence-First & Tamper-Proof)
+
+When AI agents write the majority of the code, reading every line of diff by hand does not scale—**verification becomes the core engine of software delivery**. The human's role shifts from manually inspecting every line to **defining "done" upfront and auditing executed proof**.
+
+This skill enforces a **4-layer verification architecture** so agents prove their work by running it and can never game their own tests:
+
+```text
+  PR / Code Change
+        |
+        v
++-----------------------------------------------------------------------+
+| Layer 1: Evidence-First Execution & High-Signal Tests                 |
+|  - Run repo-local `verify` contract (boot app, run tests, capture     |
+|    concrete output / desktop+mobile screenshots)                      |
+|  - Invest in the 3 test types AI cannot easily fake:                  |
+|      [1] E2E Workflows   [2] Property Invariants   [3] Differential   |
++-----------------------------------------------------------------------+
+        |
+        v
++-----------------------------------------------------------------------+
+| Layer 2: Anti-Tamper Guard ("Do Not Modify Your Own Exam")            |
+|  - Feature / bugfix PRs are FORBIDDEN from deleting assertions,       |
+|    adding `.skip` / `allow_failure`, or loosening CI/lint gates       |
+|  - Legitimate gate updates must be isolated in a separate `ci:` PR    |
+|    with positive + negative tests proving strictness stays intact     |
++-----------------------------------------------------------------------+
+        |
+        v
++-----------------------------------------------------------------------+
+| Layer 3: Diff-Triggered Checklists & Observe-Mode Rollout             |
+|  - Route only the 3–10 reliability checks matching touched paths      |
+|    (e.g., migrations, auth, CI config, UI layout)                     |
+|  - Roll out new gates in Observe Mode first (log, don't block) until  |
+|    false positives are calibrated; ratchet escaped bugs into rules    |
++-----------------------------------------------------------------------+
+        |
+        v
++-----------------------------------------------------------------------+
+| Layer 4: Bounded Self-Healing & Three-Strikes Escalation              |
+|  - AI retries fix -> verify automatically across rounds               |
+|  - Round 2 regression -> pause ad-hoc patching (structural fix)       |
+|  - 3 consecutive failures -> STOP & escalate to Coordinator / Owner   |
++-----------------------------------------------------------------------+
+```
+
+### Choosing the Right High-Signal Test
+
+Instead of writing redundant shallow unit tests, pick the test type that matches the risk of the change:
+
+| Test Type | What It Catches | When to Require It | Plain-English Example |
+|---|---|---|---|
+| **End-to-End (E2E)** | Broken wiring hidden behind mocked unit tests | Any user-facing flow or cross-service feature | Boot the real app, submit a form, verify the resulting state & screenshot |
+| **Property-Based (Invariants)** | Edge cases AI didn't think of in hand-written examples | Pure math, parsers, quotas, schedulers, state machines | Throw 1,000 random inputs at a quota allocator; assert total allocated never exceeds capacity |
+| **Differential (Old vs. New)** | Silent behavior drift during refactors or migrations | Rewrites, API migrations, old-vs-new UI cutovers | Send identical inputs to legacy and new versions; diff outputs and classify every delta |
+
+### Why Each Guardrail Matters
+
+- **Exam Integrity (Anti-Tamper)**: An agent optimizing for "make CI green" can accidentally weaken assertions or skip failing checks. Separating product PRs from `ci:`/`test:` rule PRs (and making Code Review flag any unapproved weakening as `Important`) closes this loophole.
+- **Focused Signal (Diff-Triggered Checklists)**: Dumping 40 generic checklist items into every review dilutes reviewer attention. Scoping checks to the diff's touched paths keeps signal high and cost low.
+- **Safe Gate Evolution (Observe Mode -> Enforced)**: Turning on a strict new check overnight creates false-positive noise and workflow friction. Running it in observe-only mode first lets you tune accuracy before making it blocking.
+- **Escaping Infinite Loops (Three Strikes)**: Automated retry loops handle routine fixes without bothering humans, while capping retries at 3 consecutive failures prevents burning tokens on a flawed approach.
+
+*Detailed rules and prompt templates live in [`references/review-gates.md`](references/review-gates.md), [`templates/spec-template.md`](templates/spec-template.md), and [`templates/code-review-spec.md`](templates/code-review-spec.md).*
+
 ## Repository Layout
 
 | Path | Purpose |
 |---|---|
 | [`SKILL.md`](SKILL.md) | Core operating manual loaded by the Architect / Project Leader agent |
 | [`references/model-routing.md`](references/model-routing.md) | Difficulty-based Claude Code model routing (Opus / Sonnet / Fable gate) |
-| [`references/review-gates.md`](references/review-gates.md) | Dual review rubric, Probe-First review, 5-Second UX rule, convergence guardrails |
+| [`references/review-gates.md`](references/review-gates.md) | Dual review rubric, Probe-First review, 5-Second UX rule, high-signal verification hierarchy, anti-tamper guard, observe-mode rollout & three-strikes escalation |
 | [`references/safety-isolation.md`](references/safety-isolation.md) | Config isolation, process/port safety, mock-only QA, data privacy |
 | [`references/hardware-and-media-ops.md`](references/hardware-and-media-ops.md) | Scarce hardware/GPU leases, shadow-metric retries, multimedia verification, Windows/disk hygiene |
 | [`references/operations-and-hygiene.md`](references/operations-and-hygiene.md) | First-principles evaluation, explicit owner decision gates, zero-idle tracking, cross-repo contracts, natural-boundary handoff (400K+) & review/merge hygiene |
