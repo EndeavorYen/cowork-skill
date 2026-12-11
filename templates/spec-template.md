@@ -37,5 +37,12 @@
 - Do not commit real private user fixtures.
 - **Natural-Boundary Handoff (400K+ tokens)**: Do not stop mid-PR just because context grows past 200K — finish and open the PR cleanly. Only pause to write a concise handoff summary (<=3K tokens: goal, decisions, remaining work, PR/branch, paths) at a natural boundary (e.g., before a major review-revision round) when context exceeds **400K–500K tokens** or if you hit repeated regression thrashing.
 
-## Ownership
-You own the PR you open until it is clean and ready for review (green tests, no merge conflicts, clear PR description). When merging via API, always pin the approved `head SHA`. Report the PR URL, head SHA, attached visual evidence (if UI), and concise verification summary when done.
+## Ownership & PR/MR Description Contract
+You own the PR/MR you open until it is clean and ready for review (green tests, no merge conflicts, clear description).
+- **Mandatory 3-Section PR/MR Description** (for fast Pre-Review / Supervisor Gate verification without reading every line):
+  1. **Goal Summary**: What problem this PR solves and which issue/acceptance criteria it satisfies.
+  2. **Non-Goals**: What is explicitly out of scope and untouched.
+  3. **Verification Checklist**: Executed commands, test results (including negative/invariant/differential tests where applicable), and attached UI screenshots (if UI changed).
+- **Pre-Review Self-Check (No-Diff Check)**: Before requesting review, confirm CI is green, UI screenshots are attached (if applicable), and all 3 description sections above are present.
+- **Supervisor Gate Rejection Loop**: If rejected by a Pre-Review Supervisor Gate, fix the cited evidence gaps and resubmit; if rejected twice without convergence, escalate to the Coordinator/Owner.
+- When merging via API, always pin the approved `head SHA`. Report the PR URL, head SHA, attached visual evidence (if UI), and concise verification summary when done.
