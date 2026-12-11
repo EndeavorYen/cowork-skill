@@ -1,6 +1,24 @@
 # Dual Review Gates & Convergence Protocol
 
-Every deliverable PR (excluding pure-docs PRs) must pass **two independent gates** on a frozen head SHA before requesting owner merge.
+Every deliverable PR (excluding pure-docs PRs) must pass **two independent gates** on a frozen head SHA before requesting owner merge (with an optional **Pre-Review Supervisor Gate** ahead of Gate A/B for high-risk or auto-merged PRs).
+
+## Pre-Review Supervisor Gate (Cross-Vendor Goal & Honesty Check)
+
+Before dispatching same-vendor detailed reviewers (e.g., Claude reviewing Claude), a low-quota **cross-vendor coordinator** runs a bounded goal-and-honesty gate to counter same-family blind spots. It does **not** hunt line-by-line code bugs (those stay with static analyzers and Gate A).
+
+- **Applicability**: High-risk PRs and PRs eligible for automated merge upon green CI + review.
+- **Independence**: Run by a non-dispatching coordinator or in an isolated scheduled run with fresh eyes—never in the main Home Chat.
+- **5-Item Rubric**:
+  1. **Goal Achievement**: Does the change actually satisfy the issue/PR Goal Summary?
+  2. **Scope Discipline**: Did it stay within declared scope without unrequested creep?
+  3. **Honesty & Anti-Tamper**: Any deleted/weakened assertions, `.skip`/`allow_failure`, lowered CI/lint/type bars, mock-only tests hiding real paths, or missing visual screenshots for UI changes?
+  4. **Negative Constraints & Cross-Boundary Contracts**: Explicit Non-Goals respected, backward compatibility preserved, API contracts and UI redlines intact?
+  5. **Explicit Do-Not-Check List**: Naming, formatting, minor refactor suggestions, and syntax trivia—never flag these here.
+- **Bounded Reading Order & Cap**: Read `diff --stat`, PR description, and spec summary first; then prioritize test files -> CI/config files -> core interfaces / API schemas / spec-named files. Skip lockfiles, generated files, snapshots, and pure moves. Cap single-pass diff intake at **~800 lines (~30K chars)**; if larger, inspect only the file list, test/CI diffs, and 5–8 spec-critical files.
+- **Evidence Rule**: Every rejection must cite **`spec clause vs. diff file & line range`**. Without concrete evidence, **pass**.
+- **Blocking & Escalation**:
+  - **Bot-authored PRs**: Reject back to the responsible worker without dispatching Gate A/B. Cap at **1 initial check + 1 post-fix re-check** (fix diff only); if rejected twice without convergence, escalate to the Coordinator/Owner.
+  - **Human-authored PRs**: Never block or post rejection comments directly—pass supervisor findings as advisory input to Gate A reviewers only.
 
 ## Gate A — Probe-First Code, Security & Regression Review (Sonnet high)
 
@@ -47,9 +65,11 @@ An agent claiming "I tested it" is not evidence; verification means actually run
 - **Legitimate rule updates require a dedicated PR**: When a verification rule or CI gate genuinely needs adjustment (e.g., excluding legacy history commits on release merges), isolate that change in a dedicated `ci:` or `test:` PR with both positive and negative tests proving strict enforcement remains intact for normal PRs.
 - **Repo-local `verify` contract**: Projects should expose a clear repo-local `verify` command or skill defining how to boot, test, and capture evidence so every fresh worker runs the same bar without guessing.
 
-### 3. Diff-Triggered Checklists & Observe-Mode Rollout
+### 3. Diff-Triggered Checklists & Gate Rollout (Short Calibration or Observe Mode)
 - **Route checks by diff shape**: Instead of dumping a 40-item generic checklist into every review (which dilutes attention), trigger only the 3–10 reliability checks relevant to the touched paths (e.g., migrations, auth, CI config, UI layout).
-- **Observe mode before blocking**: Roll out any new automated gate in **observe-only mode** first (log findings without blocking merges) to calibrate false positives before enforcing it as a blocker.
+- **Safe rollout (two supported modes)**:
+  - **Short Calibration (default for fast iteration)**: Activate the gate immediately, treat the **first 5 real PRs** as a calibration window logging verdict, rationale, downstream reviewer result, and false-positive status; promote to permanent gate if false-positive blocks are `<= 1/5` (otherwise tune or disable).
+  - **Observe-Only Mode**: When introducing noisy or broad heuristic checks, log findings without blocking merges first until false positives are calibrated, then switch to blocking.
 - **Ratchet escaped bugs into rules**: Whenever a human reviewer catches an escaped defect, fold it into a regression test or diff-triggered checklist item so the same class of bug cannot recur.
 
 ## Anti-Whack-a-Mole Convergence Guardrail
