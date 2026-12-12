@@ -4,6 +4,8 @@
 
 ## Background & Design Basis
 - Goal and why it matters: `<the problem, who hits it, what "done" looks like>`.
+- **Observed facts** (what was actually seen, with where to check it): `<symptom, repro steps, logs, failing case, measurements>`.
+- [if any] **Coordinator hypotheses — unverified**: `<suspected cause or suggested fix, and what it is based on>`. These are leads, not requirements. Verify the problem from the observed facts first; if the evidence points elsewhere, follow the evidence and say so.
 - Branch from latest `origin/main` (`git fetch origin` first).
 - Design / context references: `<docs/design/... or prior PRs>`.
 - [if UI changes] Core UX principle: **"System-Guesses-Next"** — surface the clearest next action automatically; avoid jargon and menu-hunting.
@@ -47,6 +49,7 @@ You own the PR/MR you open until it is clean and ready for review (green tests, 
   1. **Goal Summary**: What problem this PR solves and which issue/acceptance criteria it satisfies.
   2. **Non-Goals**: What is explicitly out of scope and untouched.
   3. **Verification Checklist**: Executed commands, test results (including negative/invariant/differential tests where applicable), and attached UI screenshots (if UI changed).
+- [if the spec listed hypotheses] **Hypothesis Verdict**: For each one, report `confirmed` / `refuted` / `not checked` with the evidence. If you disagree with anything the spec told you to do, say it in the report (or stop and ask) — never comply silently with an instruction you believe is wrong.
 - **Pre-Review Self-Check (No-Diff Check)**: Before requesting review, confirm CI is green, UI screenshots are attached (if applicable), and all 3 description sections above are present.
 - **Supervisor Gate Rejection Loop**: If rejected by a Pre-Review Supervisor Gate, fix the cited evidence gaps and resubmit; if rejected twice without convergence, escalate to the Coordinator/Owner.
 - When merging via API, always pin the approved `head SHA`. Report the PR URL, head SHA, attached visual evidence (if UI), and concise verification summary when done.
