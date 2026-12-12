@@ -5,7 +5,7 @@
 ## Background & Design Basis
 - Goal and why it matters: `<the problem, who hits it, what "done" looks like>`.
 - **Observed facts** (what was actually seen, with where to check it): `<symptom, repro steps, logs, failing case, measurements>`.
-- [if any] **Coordinator hypotheses — unverified**: `<suspected cause or suggested fix, and what it is based on>`. These are leads, not requirements. Verify the problem from the observed facts first; if the evidence points elsewhere, follow the evidence and say so.
+- [if it saves the worker real search effort — otherwise delete] **Coordinator hypotheses — unverified**: `<suspected cause or suggested fix, and what it is based on>`. These are leads, not requirements, and may be wrong. Check them against the observed facts and your own investigation before acting on them; if the evidence points elsewhere, follow the evidence and say so.
 - Branch from latest `origin/main` (`git fetch origin` first).
 - Design / context references: `<docs/design/... or prior PRs>`.
 - [if UI changes] Core UX principle: **"System-Guesses-Next"** — surface the clearest next action automatically; avoid jargon and menu-hunting.
