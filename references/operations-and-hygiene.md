@@ -2,9 +2,19 @@
 
 Battle-tested coordination practices learned from sustained multi-agent production runs. These rules keep throughput high, prevent silent stalls, and protect the owner's attention.
 
-## 1. First-Principles Evaluation (Before Designing or Building)
+## 1. First Principles & Self-Evidence (Every Task)
 
-Before drafting a design doc or opening an implementation PR, challenge the request from first principles:
+These two principles apply to all work — planning, dispatch, design, implementation, verification, and reporting — not only to design docs.
+
+**Self-Evidence**: an artifact is self-evident when a reader with none of the producing conversation can tell what it is, why it exists, and how to check it. Contexts are deliberately split between agents, so anything that crosses a boundary must carry its own meaning:
+
+- **Spec**: the worker knows only the spec. State the goal, the reason, and the done-criteria; no references to "what we discussed".
+- **Code & mechanisms**: names and structure show intent; behavior follows from one stated rule, not from accumulated special cases a reader must be told about.
+- **UI**: "System-Guesses-Next" and the 5-Second Rule are self-evidence applied to the product.
+- **PR description, review report, item summary, owner report**: lead with the conclusion, say what was actually run and what was not, and mark inference as hypothesis. The owner reads them cold.
+- **Test**: hand the artifact to a fresh reader (or re-read it as one). Every question they must ask is a defect in the artifact — fix the artifact, do not answer in chat.
+
+**First-Principles Evaluation**: before drafting a design doc, dispatching, or opening an implementation PR, challenge the request from first principles:
 
 1. **Necessity Check**: Is this feature, page, or abstraction genuinely needed, or is it just translating raw backend tables into isolated CRUD tabs? Prefer deleting or consolidating steps over adding new surfaces.
 2. **Root Cause vs. Band-Aid**: Does the proposed design eliminate the underlying failure mode, or only paper over a symptom?
@@ -41,6 +51,12 @@ Before drafting a design doc or opening an implementation PR, challenge the requ
   - **Workers**: Heavy file reading, command execution, coding, and detailed reviews.
   - **Scheduled Runs**: Periodic patrols and polling run in fresh isolated conversations with lightweight prechecks so idle cycles never wake the model or bloat Home Chat.
   - **Message Routing**: Follow-ups on active work go to the owning worker (`dispatch:<id>`) or topic chat (`--chat <id>`), never Home Chat. Route to another bot's Home Chat only for new task handoffs (requiring a new item), owner decision syncs, or cross-project coordination.
+- **Context Routing (Resume / Fork / New)**: Before dispatching, list live and recently finished workers and compare what each already holds with the new task:
+  - **Resume** when the task continues the same module, design, or PR — the worker's accumulated context is the asset.
+  - **Fork** (new worker seeded with the old one's handoff summary) when that knowledge is relevant but the window is past the high-watermark or thrashing.
+  - **New** when the topic is unrelated, even if an idle worker has plenty of room: unrelated history is noise, not capacity.
+  - The token watermark below is a cost limit; **relevance decides routing**. This is a working hypothesis — compare review rounds for resumed vs. fresh workers before treating it as proven.
+- **Item as Blackboard (Read, Don't Relay)**: The tracked item is the shared state for its work. Keep a short current summary at the top (status, decisions, redlines, next step) with details in comments, linked PRs, and report files, so a reader expands only what they need. Point workers and reviewers at the item, PR, and report files to read directly; the coordinator adds judgment (triage, scope, redlines) rather than paraphrasing what is already written. Agent-to-agent chat is for questions the written state cannot answer.
 - **Natural-Boundary Worker Handoff (400K–500K High-Watermark)**: Do **not** force a hard stop mid-PR at a low threshold (e.g., 200K tokens) when the worker is close to opening the PR — spawning a cold replacement to re-read files and re-run tests costs more tokens and time. Instead, let an in-flight PR finish and open cleanly, and hand off at a **natural boundary** (e.g., after review rejection / major revision round) when context exceeds **400K–500K tokens** or when Round 2+ thrashing/context-rot appears. At handoff, write a concise summary (<= 3K tokens: goal, decisions made, remaining work, PR/branch, file paths), stop the old worker, and spawn a fresh worker with that summary.
 - **Per-Worker Scratchpad Isolation**: Store temporary artifacts (PR descriptions, review reports, screenshots) inside the worker's own isolated scratchpad directory. **Never write to shared `/tmp/<generic-name>` paths** where parallel workers can overwrite each other.
 - **Clean Teardown**: Stop workers (`worker-stop`) as soon as their task settles, and remove temporary worktrees once their PR is merged or closed.

@@ -1,9 +1,12 @@
 # Task: <Short PR Title>
 
+<!-- Coordinator: this spec is the worker's entire starting context. Delete every line and section marked [if ...] that does not apply, and remove this comment. The worker must be able to act on the spec alone. -->
+
 ## Background & Design Basis
+- Goal and why it matters: `<the problem, who hits it, what "done" looks like>`.
 - Branch from latest `origin/main` (`git fetch origin` first).
 - Design / context references: `<docs/design/... or prior PRs>`.
-- Core UX principle: **"System-Guesses-Next"** — surface the clearest next action automatically; avoid jargon and menu-hunting.
+- [if UI changes] Core UX principle: **"System-Guesses-Next"** — surface the clearest next action automatically; avoid jargon and menu-hunting.
 
 ## Scope & Deliverables
 1. **<Workstream 1>**: `<concrete behavior, files, data contract>`
@@ -14,8 +17,9 @@
 - `<out-of-scope item 2>`
 
 ## Architect Redlines (Must Enforce)
-- **First-Principles Scope**: Solve the root cause cleanly; do not invent unrequested screens, tabs, or side-rules.
-- **Cross-Repo Boundary**: Never duplicate backend business/calculation formulas in the frontend; consume declared API contracts (or `dry_run` endpoints).
+- **First-Principles Scope**: Solve the root cause with a general mechanism; do not invent unrequested screens, tabs, or side-rules, and do not special-case the test samples.
+- **Self-Evidence**: Code, UI, and the PR description must be understandable and checkable by a reader who has not seen this spec — intent visible in names and structure, what was run and not run stated plainly.
+- [if frontend + backend repos] **Cross-Repo Boundary**: Never duplicate backend business/calculation formulas in the frontend; consume declared API contracts (or `dry_run` endpoints).
 - **Boundary / Edge Case 1**: `<e.g., do not misclassify mid-body blocks; add negative tests>`
 - **Concurrency / Data Safety**: `<e.g., atomic writes, project lock, optimistic version check / baseHash, flush before navigation>`
 - **Backward Compatibility**: `<e.g., existing files/schemas load without destructive migration; backup before overwrite>`
@@ -27,7 +31,7 @@
    - **Property-Based / Invariant tests** (if touching pure math, parsers, quotas, or state machines): `<applicable / N/A>`.
    - **Differential tests** (if migrating, refactoring, or running old-vs-new cutovers): `<applicable / N/A>`.
 3. **Anti-Tamper Rule**: Do **not** weaken/delete existing assertions, skip tests, or loosen CI/lint thresholds to pass. If a verification gate itself needs adjustment, stop and report so it can be handled in a separate `ci:`/`test:` PR.
-4. If UI changed: run isolated headless browser verification at desktop (`1366x768` / `1440x900`) and mobile (`390x844`, no horizontal overflow), and **attach before/after screenshots directly to the PR/report**.
+4. [if UI changes] Run isolated headless browser verification at desktop (`1366x768` / `1440x900`) and mobile (`390x844`, no horizontal overflow), and **attach before/after screenshots directly to the PR/report**.
 
 ## Isolation, Scratchpad & Context Hygiene (Mandatory)
 - Set `<ISOLATION_ENV>=<empty-temp-dir>` for all tests, scripts, and app launches.
