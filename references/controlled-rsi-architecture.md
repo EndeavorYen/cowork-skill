@@ -21,6 +21,7 @@ This guide inherits the base rules. Only the differences are listed.
 | Base rule | Inside an RSI loop |
 |---|---|
 | 5-stage workflow and dual review ([`review-gates.md`](review-gates.md)) | Each side runs it for its own PRs. |
+| Gate A severity rubric and re-review scope | Narrower inside the loop: see [Review discipline](#review-discipline-inside-the-loop). |
 | Anti-Tamper Guard (no modifying your own exam) | Extended: generator, scorer and grading rules belong to the other side. The solver has no write access to them. |
 | Small-Batch Canary First (`SKILL.md` §3) | A new loop starts with a 2–6 case canary to prove the contracts. Canary cases are public and disposable: full feedback is fine, and they never enter the development or held-out sets. |
 | Anti-Whack-a-Mole after Round 2, Three-Strikes cap | Split the PR first (§4, rule 2); structural fix or verified scratch diff then applies to the disputed part. The three-strikes count follows the issue class across split PRs. The score stop-loss in §3 is a separate counter: it ends the inner loop, it does not escalate by itself. |
@@ -100,6 +101,19 @@ Regressions and calibration-only fixes consume the budget too; fix or roll back.
 4. **Boundary table sync**: both sides update the capability boundary table in their docs, without leaking truth.
 5. **Ratchet**: turn recurring error classes into invariants and permanent regression tests.
 
+### Meta-Review — checking the loop itself
+
+Every PR can be green while the loop drifts: the primary objective does not move, red lights go unfiled, performance and hygiene debt piles up. Two layers check for that.
+
+**Layer 1, built into each side.** Red and Blue each review their own technical work and objective movement.
+
+- **On events**: a sub-round closes, a held-out test is scored, a quality red light has no tracked item, a performance cliff appears, or one PR goes past two review rounds. Post a short first-principles self-review to the owner without waiting to be asked.
+- **Daily light patrol**: has the primary objective materially moved; is any quality red light untracked; does a performance cliff or timeout break determinism; has a finished worker left an idle workspace; is committed work more than 3 days overdue? All normal: say nothing. Otherwise report it with a proposed action.
+
+This patrol looks for drift; the heartbeat (§4, rule 6) looks for stalls.
+
+**Layer 2, independent process audit**, so that no player referees their own game. After each round closes, an existing coordinator that takes no part in the loop audits the process from the round report, review-round counts, stop-loss triggers and toolchain bottlenecks, and proposes improvements that carry across projects. Do not create an agent just for this. Direction, the scorer and architecture redlines remain the owner's decision (§5).
+
 ## 4. Hard Rules Against Spinning and Gaming
 
 | # | Rule (defaults) | Failure it prevents |
@@ -110,8 +124,19 @@ Regressions and calibration-only fixes consume the budget too; fix or roll back.
 | 4 | **Coarsened feedback only** (§2). | Truth reverse-engineered from scores. |
 | 5 | **Pre-seal the held-out set**: when ≤ 1 sub-round remains, Red generates it, runs both pre-gates and locks it. It stays sealed until convergence and owner approval. | Idle wait at convergence; a held-out set built after seeing final results. |
 | 6 | **Quiet heartbeat**: patrol every 2 hours as an isolated scheduled run ([`operations-and-hygiene.md`](operations-and-hygiene.md) §5); read the item's dependency notes before calling anything stuck; say nothing when nothing is wrong. | Silent stalls, and false alarms about deliberate waits. |
+| 7 | **Forge-enforced merge lock**: set the forge to refuse any merge whose CI has not passed. | A blocking gate that holds only while everyone remembers it. |
 
 While Blue is answering, Red may prepare the next round on a separate branch, never touching the pinned commit.
+
+### Review discipline inside the loop
+
+These apply to the independent Probe-First review of each side's PRs.
+
+1. **`Important` is strict.** Only three things block: a behavior error or regression this PR introduces; a broken contract, truth leak or guard-metric regression; a changed invariant without a test. Comment and style points, pre-existing problems and theoretical extremes outside the current contract are `Minor`: log them as follow-ups and never block on them.
+2. **The second review round is targeted.** Check only the fixes from the first round and the lines added or changed since; do not go looking for new topics. A new cross-scope dispute that surfaces anyway is split out (hard rule 2).
+3. **Probes are cheap.** They stay within the local time budget of hard rule 3 and the per-host concurrency slots; the full suite is left to CI.
+4. **Always check for a performance cliff**: runtime on long inputs must not grow super-linearly.
+5. **Probes live outside the review workspace.** Scripts, outputs and temporary files go to a separate scratch directory, so the workspace stays clean and can be deleted.
 
 ## 5. Human Gates
 
@@ -140,7 +165,7 @@ Have these before the first round:
 | Capability boundary table | Red, mirrored in both sides' docs | failure mode, status (solved / partial / not identifiable), next action; no truth |
 | Held-out lock record | Red | set ID, generator commit, content hash, isolation-check result, lock date, unseal approval, date scored |
 | Round ledger (on the tracked item) | Both | pinned Red commit, objective and threshold, baseline, sub-rounds used, exit reason |
-| Project binding additions | Both | changed defaults, concurrency limit, auto-merge grant (if any) |
+| Project binding additions | Both | changed defaults, concurrency limit, auto-merge grant (if any), Meta-Review auditor |
 
 ## 7. External Practices
 
