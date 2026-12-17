@@ -12,7 +12,7 @@ Use it when all three hold:
 
 Every number here is a **tunable default**. Record overrides in the project binding; the precedence order in `SKILL.md` still applies.
 
-[§7](#7-external-practices) adds practices borrowed from public projects and marked as not field-tested. Where one conflicts with §1–§6, §1–§6 win.
+[§7](#7-external-practices) adds two practices borrowed from public projects and marked as not field-tested: a wider immutable boundary and a log of rejected changes. Where one conflicts with §1–§6, §1–§6 win.
 
 ## 1. How It Fits the Base Rules
 
@@ -144,23 +144,7 @@ Have these before the first round:
 
 ## 7. External Practices
 
-Borrowed from public documentation for teams whose solver is improved by editing its prompts, rules or code. None of the code was run.
-
-### Finding and fixing
-
-- **Diagnose from raw run records.** Save each answering attempt's prompts, tool calls, outputs and cost, holding only what Blue was allowed to see. Build the §3 error budget from the records themselves, not from the solver's own summary, and check what it claimed against what it actually received. *External practice, not field-tested by this team.* Source: [recursive-improve, pipeline skill](https://github.com/kayba-ai/recursive-improve/blob/main/.claude/skills/recursive-improve/SKILL.md).
-- **Triage every finding: discard, code fix, or prompt fix.** Discard one-off noise and problems already handled, with the reason. If the instruction exists and is ignored, enforce it in code; if it is missing or wrong, fix the prompt or rule. Edit or merge an existing rule before adding one, and reject wording nobody can act on ("be careful"). *External practice, not field-tested by this team.* Source: [recursive-improve, pipeline skill](https://github.com/kayba-ai/recursive-improve/blob/main/.claude/skills/recursive-improve/SKILL.md).
-- **Every finding names a metric before it is fixed**: a ratio read from the run records that the fix should move. With fewer than 5 samples in the denominator it is directional only. These metrics are diagnostics written by Blue; they never replace Red's primary objective or guard metrics. *External practice, not field-tested by this team.* Source: [recursive-improve](https://github.com/kayba-ai/recursive-improve).
-- **Predict, then select, then score.** For the chosen root cause, sketch 2–4 candidate fixes and write down for each the expected direction and size of change. Ship only the selected one, so no extra scoring calls are spent. After scoring, record predicted against actual and use the misses in the next diagnosis. The source predicts with a trained model; a written estimate by an agent is our substitution. *External practice, not field-tested by this team.* Source: [RSI-Anything](https://github.com/Gen-Verse/RSI-Anything); [follow-rsi](https://github.com/adongwanai/follow-rsi) also lists work that attaches a falsifiable prediction to every edit.
-
-### Keeping and rejecting
-
-- **Keep or revert.** A change that fails step 6 of §3 (no minimum increment, or a guard metric regressed) is reverted before the next sub-round, not left in place because it did no visible harm. The revert passes the same merge gate. Calibration-only fixes (§3) and changes routed to maintenance by the impact probe are exempt. *External practice, not field-tested by this team.* Source: [recursive-improve, ratchet skill](https://github.com/kayba-ai/recursive-improve/blob/main/.claude/skills/ratchet/SKILL.md).
-- **Log rejected changes.** The round ledger records each discarded, rejected or reverted change with its reason, and Blue reads it before proposing the next one. *External practice, not field-tested by this team.* Sources: [self-improving-research-kernel](https://github.com/sunghunkwag/self-improving-research-kernel); [recursive-improve, ratchet skill](https://github.com/kayba-ai/recursive-improve/blob/main/.claude/skills/ratchet/SKILL.md).
-- **Measure rerun noise first.** LLM solvers vary between identical runs. Before the first round, run the unchanged version 2–3 times on the same batch; if the swing is as large as the minimum increment, raise the increment or average repeated runs. *External practice, not field-tested by this team.* Source: [follow-rsi, review of 2026 results](https://github.com/adongwanai/follow-rsi/blob/main/articles/why-ai-self-improvement.md).
-- **Compare against the old version on an equal budget.** At the held-out test, run old and new in the same unsealing, once each, from the same starting state with the same model, attempt and time limits, and report the cost of both. A gain bought with more compute is not a better rule. Re-check the gain after changing the executing model. *External practice, not field-tested by this team.* Source: [follow-rsi, review of 2026 results](https://github.com/adongwanai/follow-rsi/blob/main/articles/why-ai-self-improvement.md).
-
-### Protecting the loop
+Two additions from public documentation: what the solver must not be able to edit, and what the round ledger keeps about changes that did not get in. None of the source code was run.
 
 - **The immutable boundary covers the whole judge**, not only generator and scorer: CI gates, the public smoke set, anti-cheat checks, the review rubric and reviewer prompts, and the loop's scheduler. A mechanical path check rejects any Blue PR that touches them; changing them is a separate, owner-approved change. *External practice, not field-tested by this team.* Source: [self-improving-research-kernel](https://github.com/sunghunkwag/self-improving-research-kernel).
-- **Keep a stop file.** The scheduler checks for it before starting any sub-round or attempt and halts if it exists. Blue cannot remove it. *External practice, not field-tested by this team.* Source: [self-improving-research-kernel](https://github.com/sunghunkwag/self-improving-research-kernel).
+- **Log rejected changes.** The round ledger records each rejected or rolled-back change with its reason, and Blue reads it before proposing the next one. *External practice, not field-tested by this team.* Sources: [self-improving-research-kernel](https://github.com/sunghunkwag/self-improving-research-kernel); [recursive-improve, ratchet skill](https://github.com/kayba-ai/recursive-improve/blob/main/.claude/skills/ratchet/SKILL.md).
