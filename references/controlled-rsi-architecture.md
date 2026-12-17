@@ -12,6 +12,8 @@ Use it when all three hold:
 
 Every number here is a **tunable default**. Record overrides in the project binding; the precedence order in `SKILL.md` still applies.
 
+[§7](#7-external-practices) adds two practices borrowed from public projects and marked as not field-tested: a wider immutable boundary and a log of rejected changes. Where one conflicts with §1–§6, §1–§6 win.
+
 ## 1. How It Fits the Base Rules
 
 This guide inherits the base rules. Only the differences are listed.
@@ -139,3 +141,10 @@ Have these before the first round:
 | Held-out lock record | Red | set ID, generator commit, content hash, isolation-check result, lock date, unseal approval, date scored |
 | Round ledger (on the tracked item) | Both | pinned Red commit, objective and threshold, baseline, sub-rounds used, exit reason |
 | Project binding additions | Both | changed defaults, concurrency limit, auto-merge grant (if any) |
+
+## 7. External Practices
+
+Two additions from public documentation: what the solver must not be able to edit, and what the round ledger keeps about changes that did not get in. None of the source code was run.
+
+- **The immutable boundary covers the whole judge**, not only generator and scorer: CI gates, the public smoke set, anti-cheat checks, the review rubric and reviewer prompts, and the loop's scheduler. A mechanical path check rejects any Blue PR that touches them; changing them is a separate, owner-approved change. *External practice, not field-tested by this team.* Source: [self-improving-research-kernel](https://github.com/sunghunkwag/self-improving-research-kernel).
+- **Log rejected changes.** The round ledger records each rejected or rolled-back change with its reason, and Blue reads it before proposing the next one. *External practice, not field-tested by this team.* Sources: [self-improving-research-kernel](https://github.com/sunghunkwag/self-improving-research-kernel); [recursive-improve, ratchet skill](https://github.com/kayba-ai/recursive-improve/blob/main/.claude/skills/ratchet/SKILL.md).
