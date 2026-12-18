@@ -120,11 +120,14 @@ This patrol looks for drift; the heartbeat (§4, rule 6) looks for stalls.
 |---|---|---|
 | 1 | **Impact probe first**: before starting work, spend up to 5 minutes, without truth, checking the change can move the primary objective. If it cannot, it is ordinary maintenance and costs no sub-round; if it later moves the score, charge it. | Budget burned on changes that cannot affect the result. |
 | 2 | **Atomic PR, Round-2 stop-loss**: one root cause per PR. If Round 2 review raises a new cross-scope or high-risk `Important`, split: merge and score the undisputed part, send the disputed part back to a short design check (about 10 lines) or a new PR. Only a local regression just introduced (≤ 10 lines) gets one more targeted check. Before merging parallel PRs, run a one-command cross-contract smoke check. | A disputed change holding a scoreable improvement hostage; endless patching; two green PRs that break together. |
-| 3 | **Light local, full in CI**: locally run only affected tests and probes (< 2 min); CI runs the full suite once. Answer scripts hard-code a wall-clock cap per case and per attempt (15 min) and a CPU cap (host concurrency slots, 4). | The same full suite burned twice; a runaway attempt starving the host. |
+| 3 | **Light local, full in CI**: locally run only affected tests and probes (< 2 min); CI runs the full suite once. Answer scripts hard-code a wall-clock cap per case and per attempt (15 min) and a CPU cap (host concurrency slots, 4; total concurrency follows rule 9). | The same full suite burned twice; a runaway attempt starving the host. |
 | 4 | **Coarsened feedback only** (§2). | Truth reverse-engineered from scores. |
 | 5 | **Pre-seal the held-out set**: when ≤ 1 sub-round remains, Red generates it, runs both pre-gates and locks it. It stays sealed until convergence and owner approval. | Idle wait at convergence; a held-out set built after seeing final results. |
 | 6 | **Quiet heartbeat**: patrol every 2 hours as an isolated scheduled run ([`operations-and-hygiene.md`](operations-and-hygiene.md) §5); read the item's dependency notes before calling anything stuck; say nothing when nothing is wrong. | Silent stalls, and false alarms about deliberate waits. |
 | 7 | **Forge-enforced merge lock**: set the forge to refuse any merge whose CI has not passed. | A blocking gate that holds only while everyone remembers it. |
+| 8 | **Scale-check homemade proxies, fail-closed**: before a synthetic dataset or proxy benchmark is used to set a threshold or accept a change, its generator carries built-in assertions that compare the key physical quantities (orders of magnitude, plausible ranges, units) against the target real data or the blind set. A mismatch aborts the run; "CI is green" is not "the scale is right". Never exploit an artificial regularity of how the problems or data are generated (a rule that works only because one feature always co-occurs with one label in the generator); the proxy must also contain the symmetric counter-cases. | Heavy work finished on the wrong scale (one unit filled in wrong made the proxy off by 100x, and two heavy PRs ran to completion on it); thresholds that only fit the generator's quirks. |
+| 9 | **Total concurrency is a hard formula**: `concurrent tasks × internal workers per task ≤ host cap`. The cap is configurable (example: 4; record it in the project binding). A per-host concurrency-slot limiter counts tasks only and cannot see how many workers each task starts, so multi-batch generation or scoring runs serially inside one script. A single-thread light probe (native math-library thread counts set to 1) may run directly at lowered priority without waiting for a slot. | A few slots times several workers each saturating the whole host. |
+| 10 | **Every PR carries its own measurable progress**: before slicing, confirm that this PR merged alone moves the target metric. If it cannot, name its prerequisite dependency and bundle it with the PR that makes the deciding change. This applies on top of rule 2: one root cause per PR must not produce PRs with no measurable effect. | Several PRs merged in a row while the primary objective did not move. |
 
 While Blue is answering, Red may prepare the next round on a separate branch, never touching the pinned commit.
 
@@ -137,6 +140,7 @@ These apply to the independent Probe-First review of each side's PRs.
 3. **Probes are cheap.** They stay within the local time budget of hard rule 3 and the per-host concurrency slots; the full suite is left to CI.
 4. **Always check for a performance cliff**: runtime on long inputs must not grow super-linearly.
 5. **Probes live outside the review workspace.** Scripts, outputs and temporary files go to a separate scratch directory, so the workspace stays clean and can be deleted.
+6. **The author runs the same probes first.** Before opening a PR, the author runs three self-checks, which moves the review gate earlier: (a) a negative-case probe near the decision boundary; (b) the input scaled up 10x, checking that runtime grows roughly linearly (item 4 from the author's side); (c) a mutation check: revert each newly added invariant and confirm a test fails. The probes stay within the local budget of hard rule 3, and the PR records that all three were run.
 
 ## 5. Human Gates
 
@@ -160,12 +164,13 @@ Have these before the first round:
 | Private key and held-out store | Red | not readable by Blue |
 | Scorer | Red | coarsening and bucket minimum built in, guard metrics, scoring-call log |
 | Pre-gate command | Red | solvability and isolation checks |
+| Scale assertions | Whoever builds a homemade proxy | built into the generator; compare key quantities with the target or blind real data and abort on mismatch (hard rule 8) |
 | Public smoke set | Red writes, Blue runs | wired into CI as the PR gate |
 | Capability table | Blue | `mode`, `detect`, `correct`, `cap`, `smoke_case` |
 | Capability boundary table | Red, mirrored in both sides' docs | failure mode, status (solved / partial / not identifiable), next action; no truth |
 | Held-out lock record | Red | set ID, generator commit, content hash, isolation-check result, lock date, unseal approval, date scored |
 | Round ledger (on the tracked item) | Both | pinned Red commit, objective and threshold, baseline, sub-rounds used, exit reason |
-| Project binding additions | Both | changed defaults, concurrency limit, auto-merge grant (if any), Meta-Review auditor |
+| Project binding additions | Both | changed defaults, host concurrency cap (tasks × workers, hard rule 9), auto-merge grant (if any), Meta-Review auditor |
 
 ## 7. External Practices
 
