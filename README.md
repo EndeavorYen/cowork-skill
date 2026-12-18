@@ -113,7 +113,7 @@ Instead of writing redundant shallow unit tests, pick the test type that matches
 | [`references/safety-isolation.md`](references/safety-isolation.md) | Config isolation, process/port safety, mock-only QA, data privacy |
 | [`references/hardware-and-media-ops.md`](references/hardware-and-media-ops.md) | Scarce hardware/GPU leases, shadow-metric retries, multimedia verification, Windows/disk hygiene |
 | [`references/operations-and-hygiene.md`](references/operations-and-hygiene.md) | First-principles evaluation, explicit owner decision gates, zero-idle tracking, cross-repo contracts, natural-boundary handoff (400K+) & review/merge hygiene |
-| [`references/controlled-rsi-architecture.md`](references/controlled-rsi-architecture.md) | Opt-in red/blue recursive self-improvement loop: role isolation, inner/outer loops, anti-reward-hacking rules & human gates |
+| [`references/controlled-rsi-architecture.md`](references/controlled-rsi-architecture.md) | Opt-in red/blue recursive self-improvement loop: role isolation, inner/outer loops, anti-reward-hacking rules (incl. proxy-data scale checks, total-concurrency formula, per-PR measurable progress, author pre-PR self-checks) & human gates |
 | [`templates/project-binding.md`](templates/project-binding.md) | Drop-in project configuration template for reusing this skill in any repo |
 | [`templates/spec-template.md`](templates/spec-template.md) | Implementation dispatch spec template with redlines & negative tests |
 | [`templates/code-review-spec.md`](templates/code-review-spec.md) | Probe-First code, security & regression review spec template |
