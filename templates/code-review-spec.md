@@ -13,6 +13,7 @@
 4. **Concurrency, Atomicity & Security**: Verify locks, atomic file writes, optimistic concurrency checks (`baseHash`/version), double-click / re-entrancy guards, host/header auth, and no unintended write exposure in agent/MCP tools.
 5. **Backward Compatibility & Regressions**: Verify existing features and tests pass with zero regression.
 6. **Test Suite**: Run `<typecheck>` and `<test>` in an isolated temp environment.
+7. [if the PR adds a check or claims a performance gain] **Proof of the Proof**: Confirm the new check fails on an injected fault; treat a gain without an empty-switch control and concurrent or interleaved timing as unverified.
 
 ## Isolation & Safety (Mandatory)
 - Always set `<ISOLATION_ENV>=<empty-temp-dir>`.
@@ -23,3 +24,4 @@
 - **Important (Blocking)**: Data loss, corruption, wrong validation/rewrite, security/concurrency bug, ReDoS, broken migration, regression. Include file path, line numbers, concrete reproduction, and suggested fix.
 - **Minor (Non-Blocking)**: Style, rare edge cases, copy tweaks.
 - **Final Verdict**: Explicit `PASS (0 Important)` or `FAIL (<k> Important)` for frozen head `<short-sha>`.
+- **1-Line Look-Back**: End with one sentence: what took the most time or was done twice, why, and what changes so it does not repeat.

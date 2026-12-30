@@ -79,6 +79,7 @@ A check that has never failed proves nothing.
 - **Before trusting a new automated check**, inject one visible fault of the kind it claims to catch and confirm the check goes red, then remove the fault and confirm it goes green. Record both runs in the PR.
 - **Mutation-test slow suites periodically**: replay real historical bugs against them. A check that is expensive and catches none of them is a candidate for removal. Removing it is still a verification rule change, so it goes through a dedicated `test:` PR (Anti-Tamper Guard above).
 - **External code, packages, and model weights** are checked at the source before adoption: see [`operations-and-hygiene.md`](operations-and-hygiene.md) §6, **Source & License Before Adoption**.
+- **Performance claims are checks too**: "X% faster" counts only next to an empty-switch control and concurrent or interleaved timing. Without them, treat the number as unverified. See [`hardware-and-media-ops.md`](hardware-and-media-ops.md) §6.
 
 ## Blind A/B Protocol for Perceptual Deliverables
 
@@ -87,7 +88,7 @@ UI polish, copy, images, video, audio, and agent UX usually have no ground-truth
 1. **Order-Balanced Pairs**: Show every comparison in both orders, `A|B` and `B|A`, to an even number of fresh judges (default 4), half per order. Position bias is large: in our runs, unswapped pairs drew up to 80–90% of votes to the right-hand side. If the preference follows the position rather than the version, the result is "no difference".
 2. **Neutral Evaluation Hygiene**: Label the candidates only `A` and `B`, and run judges in a neutral temporary directory. Branch names, file paths, metadata, and the coordinator's own expectation must not reach the judge. Keep the label-to-version mapping outside that directory until all votes are in.
 3. **Worst-Slice Veto**: Judge each critical slice (view, state, segment, screen size) separately, against a threshold set before judging. One critical slice below the threshold blocks progression, however high the average is.
-4. **Early Sample Gate**: Run the blind check on 2–4 key samples **before** an expensive full-sequence or batch run, not after it (see [`hardware-and-media-ops.md`](hardware-and-media-ops.md) §3).
+4. **Early Sample Gate**: Run the blind check on 2–4 key samples **before** an expensive full-sequence or batch run, not after it. It is stage 3 of the light-to-heavy funnel in [`hardware-and-media-ops.md`](hardware-and-media-ops.md) §6.
 
 **Pass Condition**: the new version is preferred in both orders **and** no critical slice is vetoed. Report votes per order and per slice, not only the total.
 

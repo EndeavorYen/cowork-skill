@@ -30,3 +30,4 @@ Role-play a real user who is **100x dumber, 100x lazier, 100x more impatient, an
 - **In-Scope Findings**: Severity (`3/2/1`), where you got stuck, screenshot path, and what the system should have guessed/shown instead.
 - **Out-of-Scope Pre-Existing Debt**: List honestly in a separate section (does not block this PR's verdict).
 - Include absolute paths to the full Markdown report and `shots/` folder, plus config-mtime confirmation.
+- **1-Line Look-Back**: End with one sentence: what took the most time or was done twice, why, and what changes so it does not repeat.

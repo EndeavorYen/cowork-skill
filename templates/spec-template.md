@@ -8,6 +8,7 @@
 - [if it saves the worker real search effort — otherwise delete] **Coordinator hypotheses — unverified**: `<suspected cause or suggested fix, and what it is based on>`. These are leads, not requirements, and may be wrong. Check them against the observed facts and your own investigation before acting on them; if the evidence points elsewhere, follow the evidence and say so.
 - Branch from latest `origin/main` (`git fetch origin` first).
 - Design / context references: `<docs/design/... or prior PRs>`.
+- [if the work is split into layers] Dependency layer: `<layer>`; upstream locked at `<PR or SHA>`. If you find the upstream contract must change, stop and report instead of working around it.
 - [if UI changes] Core UX principle: **"System-Guesses-Next"** — surface the clearest next action automatically; avoid jargon and menu-hunting.
 
 ## Scope & Deliverables
@@ -34,6 +35,10 @@
    - **Differential tests** (if migrating, refactoring, or running old-vs-new cutovers): `<applicable / N/A>`.
 3. **Anti-Tamper Rule**: Do **not** weaken/delete existing assertions, skip tests, or loosen CI/lint thresholds to pass. If a verification gate itself needs adjustment, stop and report so it can be handled in a separate `ci:`/`test:` PR.
 4. [if UI changes] Run isolated headless browser verification at desktop (`1366x768` / `1440x900`) and mobile (`390x844`, no horizontal overflow), and **attach before/after screenshots directly to the PR/report**.
+5. [if the output is judged by eye, ear, or feel] **Blind Gate**: compare against `<current best>` on 2–4 key samples `<slices>` in both `A|B` and `B|A` order with neutral labels, before any full run. Any critical slice below `<threshold>` fails, whatever the average.
+6. [if heavy compute] **Light-to-Heavy**: math printout -> cheap full preview -> blind check on key samples -> tiny-slice dry run -> full run. Do not start a stage until the previous one passes; run heavy commands only through `<runner with lease and timeout>`.
+7. [if adding or changing an automated check] **Injected Fault**: show the check failing on one injected fault, then passing once it is removed.
+8. [if claiming a performance gain] Report it next to an empty-switch control, with A and B run concurrently or interleaved on the same host.
 
 ## Isolation, Scratchpad & Context Hygiene (Mandatory)
 - Set `<ISOLATION_ENV>=<empty-temp-dir>` for all tests, scripts, and app launches.
@@ -53,3 +58,4 @@ You own the PR/MR you open until it is clean and ready for review (green tests, 
 - **Pre-Review Self-Check (No-Diff Check)**: Before requesting review, confirm CI is green, UI screenshots are attached (if applicable), and all 3 description sections above are present.
 - **Supervisor Gate Rejection Loop**: If rejected by a Pre-Review Supervisor Gate, fix the cited evidence gaps and resubmit; if rejected twice without convergence, escalate to the Coordinator/Owner.
 - When merging via API, always pin the approved `head SHA`. Report the PR URL, head SHA, attached visual evidence (if UI), and concise verification summary when done.
+- **1-Line Look-Back (always)**: End the report with one sentence: what took the most time or was done twice, why, and what changes so it does not repeat.

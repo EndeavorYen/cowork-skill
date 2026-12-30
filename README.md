@@ -1,6 +1,6 @@
 # Architect + Claude Code Co-Work Skill (`cowork-skill`)
 
-A reusable, battle-tested **reference collaboration architecture** for pairing a **low-quota Architect / Project Leader agent** (e.g., Gemini Neon / Antigravity) with a **high-quota Claude Code execution & dual-review team** (Opus medium / Sonnet high).
+A reusable, battle-tested **reference collaboration architecture** for pairing a **low-quota Architect / Project Leader agent** (e.g., Gemini Neon / Antigravity) with a **high-quota Claude Code execution & dual-review team** (Opus / Sonnet, routed by difficulty and effort).
 
 Designed as an adaptable reference rather than a rigid mandate: teams and specialized bots (dedicated reviewers, QA-only, infra/ops, or alternative worker pools) can adopt the relevant guardrails and declare role-specific overrides in [`templates/project-binding.md`](templates/project-binding.md) (`Explicit owner instructions > bot/team overrides > this reference`).
 
@@ -23,7 +23,7 @@ By keeping the low-quota model strictly in the **Architect + Project Leader** se
 ## Workflow Overview
 
 ```text
-Stage 1: Design First (Opus medium -> Architect Audit -> Owner Merge)
+Stage 1: Design First (Opus high -> Architect Audit -> Owner Merge)
    |
 Stage 2: Guardrailed Dispatch (Item + Spec with redlines & negative tests)
    |
@@ -108,12 +108,12 @@ Instead of writing redundant shallow unit tests, pick the test type that matches
 | Path | Purpose |
 |---|---|
 | [`SKILL.md`](SKILL.md) | Core operating manual loaded by the Architect / Project Leader agent |
-| [`references/model-routing.md`](references/model-routing.md) | Difficulty-based Claude Code model routing (Opus / Sonnet / Fable gate) |
-| [`references/review-gates.md`](references/review-gates.md) | Dual review rubric, Probe-First review, 5-Second UX rule, high-signal verification hierarchy, anti-tamper guard, observe-mode rollout & three-strikes escalation |
-| [`references/safety-isolation.md`](references/safety-isolation.md) | Config isolation, process/port safety, mock-only QA, data privacy |
-| [`references/hardware-and-media-ops.md`](references/hardware-and-media-ops.md) | Scarce hardware/GPU leases, shadow-metric retries, multimedia verification, Windows/disk hygiene |
-| [`references/operations-and-hygiene.md`](references/operations-and-hygiene.md) | First-principles evaluation, explicit owner decision gates, zero-idle tracking, cross-repo contracts, natural-boundary handoff (400K+) & review/merge hygiene |
-| [`references/controlled-rsi-architecture.md`](references/controlled-rsi-architecture.md) | Opt-in red/blue recursive self-improvement loop: role isolation, inner/outer loops, anti-reward-hacking rules (incl. proxy-data scale checks, total-concurrency formula, per-PR measurable progress, author pre-PR self-checks) & human gates |
+| [`references/model-routing.md`](references/model-routing.md) | Difficulty-based model routing, effort tiers (`medium` / `high` / `xhigh`), owner-gated escalation, and the frontier-builds-tools / cheap-models-run-production split |
+| [`references/review-gates.md`](references/review-gates.md) | Dual review rubric, Probe-First review, 5-Second UX rule, high-signal verification hierarchy, anti-tamper guard, observe-mode rollout, injected-fault tests for checks, blind A/B protocol, Both-Up critic-first loop, 5-check pre-flight & three-strikes escalation |
+| [`references/safety-isolation.md`](references/safety-isolation.md) | Config isolation, process/port safety, mock-only QA, data privacy, fences that do not rely on environment variables |
+| [`references/hardware-and-media-ops.md`](references/hardware-and-media-ops.md) | Scarce hardware/GPU leases, shadow-metric retries, multimedia verification, Windows/disk hygiene, light-to-heavy funnel, noise-floor timing, code-enforced leases, watchdogs & zero-token patrols |
+| [`references/operations-and-hygiene.md`](references/operations-and-hygiene.md) | First-principles evaluation, explicit owner decision gates, zero-idle tracking with a dependency layer lock, cross-repo contracts, source & license audit, unified configs, compounding knowledge loop, natural-boundary handoff (400K+) & review/merge hygiene |
+| [`references/controlled-rsi-architecture.md`](references/controlled-rsi-architecture.md) | Opt-in red/blue recursive self-improvement loop: role isolation, inner/outer loops, anti-reward-hacking rules (incl. proxy-data scale checks, total-concurrency formula, per-PR measurable progress, author pre-PR self-checks), human gates & a single-team variant |
 | [`templates/project-binding.md`](templates/project-binding.md) | Drop-in project configuration template for reusing this skill in any repo |
 | [`templates/spec-template.md`](templates/spec-template.md) | Implementation dispatch spec template with redlines & negative tests |
 | [`templates/code-review-spec.md`](templates/code-review-spec.md) | Probe-First code, security & regression review spec template |
@@ -131,6 +131,13 @@ Instead of writing redundant shallow unit tests, pick the test type that matches
 8. **Zero-Idle Throughput, Cross-Repo Discipline & Lifecycle Hygiene**: Proactively hunt unassigned CI reds and parity gaps, keep workers productive when PRs wait on external review, split cross-repo issues without duplicating backend logic in UI, hand off workers at natural boundaries (400K–500K high-watermark or Round 2+ thrashing instead of mid-PR 200K hard stops) with per-worker scratchpads, pin approved `head SHA` on merges, and detect reviewer-vs-author turns accurately. See [`references/operations-and-hygiene.md`](references/operations-and-hygiene.md).
 9. **Context Routing, Item as Blackboard & Trimmed Specs**: Treat context, not headcount, as the unit of division — route new work to the worker whose context is most relevant (resume / fork / new), let agents read the item, PR, and report files directly instead of relaying through the coordinator, and strip every spec section the task does not need. Motivated by [Why We Need Multi-Agents?](https://youngy620.github.io/blog/why-multi-agents); a working hypothesis until review-round counts confirm it.
 10. **First Principles & Self-Evidence on Every Task**: Reason from the real goal in planning, dispatch, implementation, verification, and reporting; and make every artifact that crosses a context boundary understandable and checkable by a reader with none of the conversation behind it.
+11. **Blind A/B for Perceptual Work**: Metrics can pass 100% while people reject the result. UI polish, copy, and media are compared by fresh judges in both `A|B` and `B|A` order under neutral labels, one broken slice vetoes a good average, and 2–4 key samples are judged before any heavy run. See [`references/review-gates.md`](references/review-gates.md#blind-ab-protocol-for-perceptual-deliverables).
+12. **Both-Up, Critic First & 5-Check Pre-Flight**: When a person catches what the checks missed, upgrade the check first, prove it catches the old failure, then fix the implementation and its neighbors. The coordinator inspects the real output on 5 checks before the owner sees it. See [`references/review-gates.md`](references/review-gates.md#both-up-loop-upgrade-the-critic-first).
+13. **Trust Nothing Untested, Including the Tests**: Every new check must first fail on an injected fault, and every external tool or model is read at the source, license included, before it is downloaded or recommended.
+14. **Dependency Layer Lock**: Zero-idle applies within a layer (foundation -> consumers -> packaging). Downstream work waits until upstream locks, which avoids 2x–3x cross-layer rework. See [`references/operations-and-hygiene.md`](references/operations-and-hygiene.md) §3.
+15. **Effort Tiers & Frontier-Built Tools**: `medium` for mechanical chores, `high` for real engineering, `xhigh` only for stuck root causes with owner approval. Frontier models write parameterized scripts and checks; cheap or local models run them at volume behind fences they cannot edit. See [`references/model-routing.md`](references/model-routing.md).
+16. **Light-to-Heavy Funnel & Code-Enforced Limits**: Climb from a math printout to a full heavy run one cheap stage at a time, measure gains against an empty switch, and put leases, timeouts, and health patrols in scripts that cost no tokens when all is well. See [`references/hardware-and-media-ops.md`](references/hardware-and-media-ops.md) §6–§7.
+17. **Compounding Knowledge Loop**: A 1-line look-back closes every task, a waste pattern seen twice is mended at its root, and proven techniques land as skills within 24 hours under a strict 10-line cap for always-loaded text. See [`references/operations-and-hygiene.md`](references/operations-and-hygiene.md) §9.
 
 ## License
 

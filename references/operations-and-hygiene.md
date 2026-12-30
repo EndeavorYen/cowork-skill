@@ -86,3 +86,13 @@ These two principles apply to all work — planning, dispatch, design, implement
 
 - **One structured config or preset plus one CLI runner**: One-off feature flags spread across scripts silently apply twice or drift between test harnesses, so two "identical" runs differ. Keep settings in a single structured file or named preset, have every entry point load it, and print the resolved config at the start of each run.
 - **Flipping a default is a repo-wide change**: Before changing one, search every harness, build script, and CI option list for duplicated flag registries. Update or delete each copy in the same PR, and confirm from the resolved config that the new default took effect once in each entry point.
+
+## 9. Compounding Knowledge Loop
+
+Each task should make the next one cheaper. Four habits do that without growing the context every agent has to load.
+
+- **1-Line After-Work Look-Back**: Every finished worker report ends with one sentence: *what took the most time or was done twice, why, and what changes so it does not repeat*. The coordinator adds it as one line to an append-only work log. The log is read during periodic reviews, never loaded by default.
+- **Rule of Two (Root Mend)**: The first time a waste pattern appears, log it. The second time the same root cause appears, mend it at the root: change the tool, script, skill, or workflow order. Another reminder in the prompt does not count as a mend. At the next periodic review, confirm that it stopped recurring; if it did not, the mend missed the cause.
+  - This rule is for wasted effort. A product defect that escaped review is ratcheted into a test the first time ([`review-gates.md`](review-gates.md), **Ratchet escaped bugs into rules**).
+- **Immediate Skill Landing**: Once a technique is proven, distill it into a repo skill and land it on the default branch within 24 hours, even if the feature that produced it is still in flight. Use a separate skills-only PR so it does not wait for feature review. The owner's merge approval still applies, unless the project binding grants a standing approval for skills-only PRs.
+- **Strict Context-Bloat Cap**: Anything loaded on every turn is paid for on every turn. Keep the always-loaded summary (e.g., a skill's `## Learned` section) to **10 crisp lines or fewer** and move details into `references/`. At the cap, a new line has to replace or merge with an old one. Enforce the cap with a script or CI check where possible.
