@@ -12,7 +12,7 @@ Use it when all three hold:
 
 Every number here is a **tunable default**. Record overrides in the project binding; the precedence order in `SKILL.md` still applies.
 
-[§7](#7-external-practices) adds two practices borrowed from public projects and marked as not field-tested: a wider immutable boundary and a log of rejected changes. Where one conflicts with §1–§6, §1–§6 win.
+[§7](#7-external-practices) adds two practices borrowed from public projects and marked as not field-tested: a wider immutable boundary and a log of rejected changes. Where one conflicts with §1–§6, §1–§6 win. [§8](#8-single-team-and-subjective-loops) covers loops that lack a separate problem writer or a ground-truth scorer.
 
 ## 1. How It Fits the Base Rules
 
@@ -24,6 +24,7 @@ This guide inherits the base rules. Only the differences are listed.
 | Gate A severity rubric and re-review scope | Narrower inside the loop: see [Review discipline](#review-discipline-inside-the-loop). |
 | Anti-Tamper Guard (no modifying your own exam) | Extended: generator, scorer and grading rules belong to the other side. The solver has no write access to them. |
 | Small-Batch Canary First (`SKILL.md` §3) | A new loop starts with a 2–6 case canary to prove the contracts. Canary cases are public and disposable: full feedback is fine, and they never enter the development or held-out sets. |
+| Both-Up Loop, critic before implementation ([`review-gates.md`](review-gates.md#both-up-loop-upgrade-the-critic-first)) | Same order, split between the sides: Red upgrades the scorer, Blue never does (§8). |
 | Anti-Whack-a-Mole after Round 2, Three-Strikes cap | Split the PR first (§4, rule 2); structural fix or verified scratch diff then applies to the disputed part. The three-strikes count follows the issue class across split PRs. The score stop-loss in §3 is a separate counter: it ends the inner loop, it does not escalate by itself. |
 | Owner merge gate (Stage 5) | Unchanged by default. Auto-merge is an explicit opt-in (§5). |
 | Safety, isolation, resource leases, targeted tests vs. full suite | Apply as written ([`safety-isolation.md`](safety-isolation.md), [`hardware-and-media-ops.md`](hardware-and-media-ops.md) §1), plus the truth isolation below. |
@@ -178,3 +179,14 @@ Two additions from public documentation: what the solver must not be able to edi
 
 - **The immutable boundary covers the whole judge**, not only generator and scorer: CI gates, the public smoke set, anti-cheat checks, the review rubric and reviewer prompts, and the loop's scheduler. A mechanical path check rejects any Blue PR that touches them; changing them is a separate, owner-approved change. *External practice, not field-tested by this team.* Source: [self-improving-research-kernel](https://github.com/sunghunkwag/self-improving-research-kernel).
 - **Log rejected changes.** The round ledger records each rejected or rolled-back change with its reason, and Blue reads it before proposing the next one. *External practice, not field-tested by this team.* Sources: [self-improving-research-kernel](https://github.com/sunghunkwag/self-improving-research-kernel); [recursive-improve, ratchet skill](https://github.com/kayba-ai/recursive-improve/blob/main/.claude/skills/ratchet/SKILL.md).
+
+## 8. Single-Team and Subjective Loops
+
+Some loops do not meet the conditions at the top of this page: quality is judged by people or blind judges, or one team both builds and checks. The full red/blue setup does not fit, but the score can still be gamed. Use the [Both-Up Loop](review-gates.md#both-up-loop-upgrade-the-critic-first) and the [Blind A/B Protocol](review-gates.md#blind-ab-protocol-for-perceptual-deliverables), with these additions:
+
+- **Separate by time when you cannot separate by party.** Upgrade the probe and rubric, prove they catch the saved failure, and freeze them; only then touch the implementation. Never edit both in one commit.
+- **Judges stay fresh.** A judge that has seen an earlier round, the code, or the intended answer is replaced, not reused.
+- **Neighbors are the guard metrics.** Each pass scores the neighboring states, views, and inputs along with the target slice.
+- **Plateau is the stop-loss.** Two consecutive rounds within judge noise (e.g., `±0.5` on a 10-point scale) end the current method. Switch the method or take the options to the owner; do not start another round of micro-tweaks.
+
+**In a two-party loop**, the same rule crosses the boundary. When the owner or a blind judge finds a defect the scorer missed, Red upgrades the scorer first and shows that it catches the old failure. This is a scorer change, so it needs the owner's approval (§5). It takes effect at the next round, because a round pins one Red commit, and the baseline is rescored before any progress is claimed. Blue receives only the coarsened summary, as always.

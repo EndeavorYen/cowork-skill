@@ -33,8 +33,14 @@ These two principles apply to all work — planning, dispatch, design, implement
 
 - **Zero-Idle Worker Pool**: When all active PRs in the worker pool are waiting on external human review (`Waiting`) and `0` workers are running, do not let the pool sit idle while actionable backlog exists. Automatically pull the next highest-priority independent work in order:
   1. Main/default branch CI failures or P1 bugs
-  2. Parallelizable PRs in the current approved phase
-  3. Next-milestone or high-impact test/stability debt
+  2. Parallelizable PRs in the current approved phase whose upstream layer is locked
+  3. Next-milestone or high-impact test/stability debt with no unlocked upstream
+- **Dependency Layer Lock (Zero-Idle Without Rework)**: Building a consumer on a foundation that is still moving looks busy and costs 2x–3x in rework. Order the work into layers and parallelize as widely as possible *within* a layer, never across an unlocked one:
+  - **Layer 1 — Foundation**: schemas, contracts, shared interfaces, core data model
+  - **Layer 2 — Consumers**: features and integrations built on Layer 1
+  - **Layer 3 — Packaging**: polish, docs, release assets
+  - A layer is **locked** when its PRs are merged (or its contract is explicitly frozen) and no open review finding would change it. Until then, park downstream items as `Waiting` with the upstream item named. If a locked layer must reopen, pause its consumers first.
+  - Zero-idle never overrides the lock. If everything left sits behind an unlocked layer, help finish that layer or leave the worker idle.
 - **Proactive Gap Hunting**: The coordinator actively scans repositories for unassigned CI reds, E2E test gaps, stalled PRs, and backend/frontend parity gaps — opening tracked items and dispatching work proactively rather than waiting for the owner to notice and ask.
 
 ## 4. Cross-Repo Contract Discipline
@@ -64,6 +70,10 @@ These two principles apply to all work — planning, dispatch, design, implement
 ## 6. Evidence-First Verification & Safe Merge Hygiene
 
 - **Verify Primary Sources**: Before making architectural calls or reporting status, inspect live code, git state, or API responses directly — never rely on stale summaries or secondhand assumptions.
+- **Source & License Before Adoption**: READMEs, posts, and social claims routinely diverge from the code and its license. Before downloading heavy weights or packages, writing a spec around an external tool, or recommending one, inspect the actual source repository and record:
+  1. **Implementation**: the claimed capability exists in the code, not only in the README or a roadmap.
+  2. **Dependencies**: gated, paid, or unavailable components it needs at runtime.
+  3. **License and provenance**: terms for the code, the weights, and the training data separately; they often differ, and any one of them can rule out the intended use.
 - **SHA-Pinned Merges**: When merging via API (or retrying after a transient merge error), first check the PR's current `state` and `merge_commit_sha` to confirm it was not already merged, and **always pass the exact approved `head SHA`** so an unreviewed push can never slip in.
 - **Attach Visual Evidence Directly**: When handing off UI PRs or design reviews to the owner, attach screenshots directly to the review item/PR rather than pasting only local file paths.
 
@@ -71,3 +81,8 @@ These two principles apply to all work — planning, dispatch, design, implement
 
 - **Reviewer vs. Author Turn Detection**: Do not rely solely on formal `approved` flags when reminding reviewers. If a reviewer posted a substantive non-system comment on the current head after the author's last commit/re-review request, classify the PR as **"waiting on author"** rather than nagging the reviewer. Conversely, watch for MR/PR description edits (e.g., checked-off screenshot checklists) so evidence-gated reviews do not silently stall.
 - **Account/Quota Switch Cutoff**: After rotating credentials or resetting quota pools, classify stalled workers using an explicit switch timestamp (`--cutoff <ISO8601 with timezone>`). Workers started before the cutoff are stale and should be restarted on the new pool immediately rather than raising a false pool-exhausted alert.
+
+## 8. Unified Configs Over Scattered Flags
+
+- **One structured config or preset plus one CLI runner**: One-off feature flags spread across scripts silently apply twice or drift between test harnesses, so two "identical" runs differ. Keep settings in a single structured file or named preset, have every entry point load it, and print the resolved config at the start of each run.
+- **Flipping a default is a repo-wide change**: Before changing one, search every harness, build script, and CI option list for duplicated flag registries. Update or delete each copy in the same PR, and confirm from the resolved config that the new default took effect once in each entry point.

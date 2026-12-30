@@ -2,6 +2,8 @@
 
 Every deliverable PR (excluding pure-docs PRs) must pass **two independent gates** on a frozen head SHA before requesting owner merge (with an optional **Pre-Review Supervisor Gate** ahead of Gate A/B for high-risk or auto-merged PRs).
 
+Deliverables judged by eye, ear, or feel also need the [Blind A/B Protocol](#blind-ab-protocol-for-perceptual-deliverables), and anything visual, UX-facing, or high-stakes passes the [Coordinator 5-Check Pre-Flight](#coordinator-5-check-pre-flight) before it reaches the owner.
+
 ## Pre-Review Supervisor Gate (Cross-Vendor Goal & Honesty Check)
 
 Before dispatching same-vendor detailed reviewers (e.g., Claude reviewing Claude), a low-quota **cross-vendor coordinator** runs a bounded goal-and-honesty gate to counter same-family blind spots. It does **not** hunt line-by-line code bugs (those stay with static analyzers and Gate A).
@@ -71,6 +73,48 @@ An agent claiming "I tested it" is not evidence; verification means actually run
   - **Short Calibration (default for fast iteration)**: Activate the gate immediately, treat the **first 5 real PRs** as a calibration window logging verdict, rationale, downstream reviewer result, and false-positive status; promote to permanent gate if false-positive blocks are `<= 1/5` (otherwise tune or disable).
   - **Observe-Only Mode**: When introducing noisy or broad heuristic checks, log findings without blocking merges first until false positives are calibrated, then switch to blocking.
 - **Ratchet escaped bugs into rules**: Whenever a human reviewer catches an escaped defect, fold it into a regression test or diff-triggered checklist item so the same class of bug cannot recur.
+
+### 4. Test the Check with an Injected Fault
+A check that has never failed proves nothing.
+- **Before trusting a new automated check**, inject one visible fault of the kind it claims to catch and confirm the check goes red, then remove the fault and confirm it goes green. Record both runs in the PR.
+- **Mutation-test slow suites periodically**: replay real historical bugs against them. A check that is expensive and catches none of them is a candidate for removal. Removing it is still a verification rule change, so it goes through a dedicated `test:` PR (Anti-Tamper Guard above).
+- **External code, packages, and model weights** are checked at the source before adoption: see [`operations-and-hygiene.md`](operations-and-hygiene.md) §6, **Source & License Before Adoption**.
+
+## Blind A/B Protocol for Perceptual Deliverables
+
+UI polish, copy, images, video, audio, and agent UX usually have no ground-truth scorer. Automated metrics can pass 100% while people decisively reject the output, so "is the new version better?" needs a blind comparison. This does not replace Gate B: Gate B asks whether a user can get through the product, the blind check asks which version is better.
+
+1. **Order-Balanced Pairs**: Show every comparison in both orders, `A|B` and `B|A`, to an even number of fresh judges (default 4), half per order. Position bias is large: in our runs, unswapped pairs drew up to 80–90% of votes to the right-hand side. If the preference follows the position rather than the version, the result is "no difference".
+2. **Neutral Evaluation Hygiene**: Label the candidates only `A` and `B`, and run judges in a neutral temporary directory. Branch names, file paths, metadata, and the coordinator's own expectation must not reach the judge. Keep the label-to-version mapping outside that directory until all votes are in.
+3. **Worst-Slice Veto**: Judge each critical slice (view, state, segment, screen size) separately, against a threshold set before judging. One critical slice below the threshold blocks progression, however high the average is.
+4. **Early Sample Gate**: Run the blind check on 2–4 key samples **before** an expensive full-sequence or batch run, not after it (see [`hardware-and-media-ops.md`](hardware-and-media-ops.md) §3).
+
+**Pass Condition**: the new version is preferred in both orders **and** no critical slice is vetoed. Report votes per order and per slice, not only the total.
+
+## Both-Up Loop: Upgrade the Critic First
+
+When a human or a blind judge catches a real defect that the automated checks missed, there are two defects: one in the output and one in the check. Fix the check first.
+
+1. **Keep the failing output** as a fixture.
+2. **Upgrade the critic**: add a deterministic probe when the defect can be measured, or a rubric line when it cannot.
+3. **Prove it retroactively**: the upgraded check must flag the saved failure and still pass a known-good output.
+4. **Only then edit the implementation**, until the upgraded check passes.
+5. **Neighbor-Slice Non-Regression**: in the same pass, check the neighboring states, views, and inputs. A local fix that breaks its neighbor is not a fix.
+6. **Plateau Stop**: once scores move only within judge noise (e.g., `±0.5` on a 10-point scale) for 2 consecutive rounds, stop micro-tweaking and switch the method.
+
+This only ever makes a check stricter, so it is compatible with the Anti-Tamper Guard; loosening one still needs a dedicated PR. Commit the critic upgrade ahead of the fix so a reviewer can see it fail first. If the probe is to become a blocking gate for every PR, roll it out as in **Safe rollout** above. Scored red/blue loops split the two steps between separate parties: see [`controlled-rsi-architecture.md`](controlled-rsi-architecture.md) §8.
+
+## Coordinator 5-Check Pre-Flight
+
+Before raising `Needs You` on a visual, UX, or high-stakes deliverable, the coordinator looks at the actual output (the worker's screenshots, preview, or comparison page, not only its report):
+
+1. **Intent first**: does it deliver what the owner asked for and how they wanted it to feel, before any metric is read?
+2. **Neighbors**: do the adjacent states and the transitions between them still hold?
+3. **Zoomed out**: is the whole consistent, and physically and functionally plausible, not only the part that changed?
+4. **Our own best**: is each weak spot at least as good as *our own best existing output* when compared directly?
+5. **No hiding in the average**: is every visible blemish named?
+
+A blemish within scope goes back to the worker first; the owner does not see it as a finished result. Pre-existing blemishes outside the scope are disclosed and logged, as in Gate B.
 
 ## Anti-Whack-a-Mole Convergence Guardrail
 

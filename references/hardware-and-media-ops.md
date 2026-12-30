@@ -37,7 +37,11 @@ Unit tests and code diffs cannot reliably detect visual seams, aspect-ratio stre
   - For real-output changes, generate a self-contained **side-by-side HTML comparison page** (same input, same seed, same start offset) and verify playback + audio + zero console errors in headless Chromium before showing it to the owner.
 - **Pre-Screen Before Owner Review**:
   - Never dump unscreened or half-baked A/B candidates on the owner. The coordinator and workers must inspect outputs against the owner's quality bar, eliminate broken or mediocre variants themselves, and present only fair, clearly improved comparisons.
+- **Blind Check on Key Samples Before the Heavy Run**:
+  - Metrics and probes can all pass while people reject the look or sound outright. Before committing to a full sequence or batch, render 2–4 key samples (the hardest slices, not the easiest) and put them through the order-balanced [Blind A/B Protocol](review-gates.md#blind-ab-protocol-for-perceptual-deliverables).
+  - A rejection here costs minutes; the same rejection after the full run costs the whole run.
 - **Verify External Benchmarks Before Recommending**:
+  - Start at the source: read the repository, its gated dependencies, and the license and training-data terms **before** downloading weights ([`operations-and-hygiene.md`](operations-and-hygiene.md) §6).
   - When evaluating a new model, engine, or community workflow from external posts or papers, verify the exact engine version, OS, GPU VRAM, license, and step count against the local environment before recommending adoption or rejection. Never extrapolate datacenter-GPU or outdated-engine numbers directly to local consumer hardware.
 
 ## 4. Local Service, Disk & Cross-Platform Hygiene
